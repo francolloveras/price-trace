@@ -99,7 +99,6 @@ export default function ProductDetailTabs({ characteristics }: { characteristics
           aria-labelledby="product-tab-characteristics"
           tabIndex={0}
           hidden={activeTab !== 'characteristics'}
-          className="pt-5"
         >
           {groupedCharacteristics.length > 0 ? (
             <div className="space-y-6">
@@ -127,7 +126,12 @@ export default function ProductDetailTabs({ characteristics }: { characteristics
               ))}
             </div>
           ) : (
-            <p className="text-sm text-neutral-600">No hay características disponibles para este producto.</p>
+            <div className="flex min-h-64 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 bg-neutral-50 px-6 text-center">
+              <h2 className="font-semibold text-neutral-900">Sin características</h2>
+              <p className="mt-2 max-w-md text-sm text-neutral-600">
+                No hay características disponibles para este producto.
+              </p>
+            </div>
           )}
         </div>
         <div
@@ -136,7 +140,6 @@ export default function ProductDetailTabs({ characteristics }: { characteristics
           aria-labelledby="product-tab-price-history"
           tabIndex={0}
           hidden={activeTab !== 'price-history'}
-          className="pt-5"
         >
           <div className="flex min-h-64 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 bg-neutral-50 px-6 text-center">
             <h2 className="font-semibold text-neutral-900">Seguimiento de precios</h2>
