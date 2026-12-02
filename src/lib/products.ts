@@ -8,9 +8,20 @@ const productsImagesFilePath = path.join(process.cwd(), LOCAL_PRODUCTS_DIR, 'pro
 export async function getProducts(): Promise<Product[]> {
   'use cache'
 
-  const [products, imageIndex] = await Promise.all([getProductData(), getProductImageData()])
+  const [products, imageIndex, subcategories] = await Promise.all([
+    getProductData(),
+    getProductImageData(),
+    getProductSubcategoryData(),
+  ])
+  const subcategoriesById = new Map<number, ProductSubcategory>()
 
-  return products.map((product) => normalizeProduct(product, imageIndex))
+  for (const subcategory of subcategories) {
+    if (!subcategoriesById.has(subcategory.id)) {
+      subcategoriesById.set(subcategory.id, subcategory)
+    }
+  }
+
+  return products.map((product) => normalizeProduct(product, imageIndex, subcategoriesById))
 }
 
 async function getProductData(): Promise<ApiProduct[]> {
@@ -55,6 +66,20 @@ async function getProductImageData(): Promise<ApiProductImageIndex> {
   return data
 }
 
+async function getProductSubcategoryData(): Promise<ProductSubcategory[]> {
+  'use cache'
+
+  const response = await fetch('https://static.compragamer.com/categorias_sub')
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch product subcategories: ${response.status} ${response.statusText}`)
+  }
+
+  const data: ApiProductSubcategory[] = await response.json()
+
+  return data.map(normalizeProductSubcategory)
+}
+
 async function getLocalProducts(): Promise<ApiProduct[]> {
   'use cache'
 
@@ -81,7 +106,11 @@ async function getLocalProductImages(): Promise<ApiProductImageIndex> {
   return objectData
 }
 
-function normalizeProduct(product: ApiProduct, imageIndex: ApiProductImageIndex): Product {
+function normalizeProduct(
+  product: ApiProduct,
+  imageIndex: ApiProductImageIndex,
+  subcategoriesById: ReadonlyMap<number, ProductSubcategory>,
+): Product {
   const imageData = imageIndex[String(product.id_producto)]?.imagenes ?? []
   const metadataImages = product.imagenes ?? []
   const images: ProductImage[] = metadataImages.map((metadata) => {
@@ -115,6 +144,7 @@ function normalizeProduct(product: ApiProduct, imageIndex: ApiProductImageIndex)
     name: product.nombre,
     categoryId: product.id_categoria,
     subcategoryId: product.id_subcategoria,
+    subcategory: subcategoriesById.get(product.id_subcategoria) ?? null,
     brandId: product.id_marca,
     listPriceCoefficient: product.coeficiente_precio_lista,
     specialPrice: product.precioEspecial,
@@ -149,6 +179,13 @@ function normalizeProduct(product: ApiProduct, imageIndex: ApiProductImageIndex)
     isOutlet: product.es_outlet,
     visibleOnlyInAtpc: product.visible_solo_en_ATPC,
     visibleOnlyInCombo: product.visible_solo_en_combo,
+  }
+}
+
+function normalizeProductSubcategory(subcategory: ApiProductSubcategory): ProductSubcategory {
+  return {
+    id: subcategory.id,
+    name: subcategory.nombre,
   }
 }
 
@@ -203,6 +240,26 @@ interface ApiProduct {
   visible_solo_en_combo: boolean
 }
 
+interface ApiProductSubcategory {
+  id: number
+  nombre: string
+  id_agrupador: string
+  imagen: string
+  sub_cate_oculto_ponderado: string
+  banners_sub_categorias: {
+    id: number
+    id_sub_cate: number
+    descripcion: string
+    nombre: string
+    nombre_tablet: string
+    nombre_mobile: string
+    estado: number
+    fecha_lanzamiento: null
+    fecha_vencimiento: null
+  }[]
+  orden: null
+}
+
 interface ApiProductImageIndex {
   [productId: string]: {
     imagenes: {
@@ -220,6 +277,11 @@ export interface ProductImage {
   url?: string
 }
 
+export interface ProductSubcategory {
+  id: number
+  name: string
+}
+
 export interface Product {
   id: number
   coins: number
@@ -229,6 +291,7 @@ export interface Product {
   name: string
   categoryId: number
   subcategoryId: number
+  subcategory: ProductSubcategory | null
   brandId: number
   listPriceCoefficient: number
   specialPrice: number
