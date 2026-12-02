@@ -1,9 +1,11 @@
+import { existsSync } from 'fs'
 import { readFile, writeFile } from 'fs/promises'
 import path from 'path'
 import { IGNORE_CATEGORIES, IMAGES_API_URL, LOCAL_PRODUCTS_DIR } from '@/src/lib/consts'
 
 const productsFilePath = path.join(process.cwd(), LOCAL_PRODUCTS_DIR, 'products.json')
 const productsImagesFilePath = path.join(process.cwd(), LOCAL_PRODUCTS_DIR, 'products_images.json')
+const productsDetailsFilePath = path.join(process.cwd(), LOCAL_PRODUCTS_DIR, 'products_details.json')
 
 export async function getProducts(): Promise<Product[]> {
   'use cache'
@@ -24,6 +26,14 @@ export async function getProducts(): Promise<Product[]> {
   return products
     .filter(({ id_subcategoria }) => !IGNORE_CATEGORIES.includes(id_subcategoria))
     .map((product) => normalizeProduct(product, imageIndex, subcategoriesById))
+}
+
+export async function getProductDetails(productId: number): Promise<ProductDetails | null> {
+  'use cache'
+
+  const productDetails = (await getProductDetailsData()).find(({ id_producto }) => id_producto === productId)
+
+  return productDetails ? normalizeProductDetails(productDetails) : null
 }
 
 async function getProductData(): Promise<ApiProduct[]> {
@@ -82,10 +92,35 @@ async function getProductSubcategoryData(): Promise<ProductSubcategory[]> {
   return data.map(normalizeProductSubcategory)
 }
 
+async function getProductDetailsData(): Promise<ApiProductDetails[]> {
+  'use cache'
+
+  const localDetails = await getLocalProductDetails()
+
+  if (localDetails.length > 0) {
+    return localDetails
+  }
+
+  const response = await fetch('https://static.compragamer.com/productos_caracteristicas')
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch product details: ${response.status} ${response.statusText}`)
+  }
+
+  const data: ApiProductDetails[] = await response.json()
+  await writeFile(productsDetailsFilePath, JSON.stringify(data, null, 2), 'utf8')
+
+  return data
+}
+
 async function getLocalProducts(): Promise<ApiProduct[]> {
   'use cache'
 
   if (process.env.NODE_ENV === 'production') {
+    return []
+  }
+
+  if (!existsSync(productsFilePath)) {
     return []
   }
 
@@ -102,8 +137,29 @@ async function getLocalProductImages(): Promise<ApiProductImageIndex> {
     return {}
   }
 
+  if (!existsSync(productsImagesFilePath)) {
+    return {}
+  }
+
   const jsonData = await readFile(productsImagesFilePath, 'utf8')
   const objectData: ApiProductImageIndex = JSON.parse(jsonData)
+
+  return objectData
+}
+
+async function getLocalProductDetails(): Promise<ApiProductDetails[]> {
+  'use cache'
+
+  if (process.env.NODE_ENV === 'production') {
+    return []
+  }
+
+  if (!existsSync(productsDetailsFilePath)) {
+    return []
+  }
+
+  const jsonData = await readFile(productsDetailsFilePath, 'utf8')
+  const objectData: ApiProductDetails[] = JSON.parse(jsonData)
 
   return objectData
 }
@@ -191,6 +247,22 @@ function normalizeProductSubcategory(subcategory: ApiProductSubcategory): Produc
   }
 }
 
+function normalizeProductDetails(productDetails: ApiProductDetails): ProductDetails {
+  return {
+    productId: productDetails.id_producto,
+    description: productDetails.descripcion,
+    characteristics: (productDetails.caracteristicas ?? []).map((characteristic) => ({
+      id: characteristic.id,
+      label: characteristic.etiqueta,
+      value: characteristic.valor,
+      units: characteristic.unidades,
+      groupId: characteristic.id_agrupador,
+      type: characteristic.tipo,
+      groupOrder: characteristic.ondenAgrupador,
+    })),
+  }
+}
+
 interface ApiProduct {
   id_producto: number
   coins: number
@@ -242,6 +314,22 @@ interface ApiProduct {
   visible_solo_en_combo: boolean
 }
 
+interface ApiProductDetails {
+  id_producto: number
+  descripcion: string | null
+  caracteristicas:
+    | {
+        id: number
+        etiqueta: string
+        valor: string
+        unidades: string
+        id_agrupador: number
+        tipo: string
+        ondenAgrupador: number
+      }[]
+    | null
+}
+
 interface ApiProductSubcategory {
   id: number
   nombre: string
@@ -282,6 +370,22 @@ export interface ProductImage {
 export interface ProductSubcategory {
   id: number
   name: string
+}
+
+export interface ProductCharacteristic {
+  id: number
+  label: string
+  value: string
+  units: string
+  groupId: number
+  type: string
+  groupOrder: number
+}
+
+export interface ProductDetails {
+  productId: number
+  description: string | null
+  characteristics: ProductCharacteristic[]
 }
 
 export interface Product {
