@@ -58,6 +58,10 @@ async function getProductImageData(): Promise<ApiProductImageIndex> {
 async function getLocalProducts(): Promise<ApiProduct[]> {
   'use cache'
 
+  if (process.env.NODE_ENV === 'production') {
+    return []
+  }
+
   const jsonData = await readFile(productsFilePath, 'utf8')
   const objectData: ApiProduct[] = JSON.parse(jsonData)
 
@@ -66,6 +70,10 @@ async function getLocalProducts(): Promise<ApiProduct[]> {
 
 async function getLocalProductImages(): Promise<ApiProductImageIndex> {
   'use cache'
+
+  if (process.env.NODE_ENV === 'production') {
+    return {}
+  }
 
   const jsonData = await readFile(productsImagesFilePath, 'utf8')
   const objectData: ApiProductImageIndex = JSON.parse(jsonData)
