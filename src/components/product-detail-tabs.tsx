@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import type { ProductCharacteristic } from '@/src/lib/products'
 import { cx } from '@/src/lib/utils'
 
@@ -15,6 +15,30 @@ export default function ProductDetailTabs({ characteristics }: { characteristics
     characteristics: null,
     'price-history': null,
   })
+  const groupedCharacteristics = useMemo(() => {
+    const groups = new Map<
+      number,
+      { id: number; name: string; order: number; characteristics: ProductCharacteristic[] }
+    >()
+
+    for (const characteristic of characteristics) {
+      let group = groups.get(characteristic.groupId)
+
+      if (!group) {
+        group = {
+          id: characteristic.groupId,
+          name: characteristic.groupName,
+          order: characteristic.categoryOrder,
+          characteristics: [],
+        }
+        groups.set(characteristic.groupId, group)
+      }
+
+      group.characteristics.push(characteristic)
+    }
+
+    return [...groups.values()].sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'es'))
+  }, [characteristics])
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, currentIndex: number) {
     let nextIndex: number
@@ -77,21 +101,30 @@ export default function ProductDetailTabs({ characteristics }: { characteristics
           hidden={activeTab !== 'characteristics'}
           className="pt-5"
         >
-          {characteristics.length > 0 ? (
-            <dl className="grid grid-cols-1 divide-y divide-neutral-100 sm:grid-cols-2 sm:gap-x-8">
-              {characteristics.map((characteristic, index) => (
-                <div
-                  key={`${characteristic.groupId}-${characteristic.label}-${index}`}
-                  className="grid grid-cols-2 gap-4 py-3 text-sm"
-                >
-                  <dt className="text-neutral-500 uppercase">{characteristic.label}</dt>
-                  <dd className="font-medium text-neutral-900">
-                    {characteristic.value}
-                    {characteristic.units ? ` ${characteristic.units}` : ''}
-                  </dd>
-                </div>
+          {groupedCharacteristics.length > 0 ? (
+            <div className="space-y-6">
+              {groupedCharacteristics.map((group) => (
+                <section key={group.id} aria-labelledby={`characteristic-group-${group.id}`}>
+                  <h3 id={`characteristic-group-${group.id}`} className="mb-2 font-semibold text-neutral-900">
+                    {group.name}
+                  </h3>
+                  <dl className="grid grid-cols-1 divide-y divide-neutral-100 sm:grid-cols-2 sm:gap-x-8">
+                    {group.characteristics.map((characteristic, index) => (
+                      <div
+                        key={`${characteristic.id}-${index}`}
+                        className="grid grid-cols-2 gap-4 py-3 text-sm"
+                      >
+                        <dt className="text-neutral-500 uppercase">{characteristic.label}</dt>
+                        <dd className="font-medium text-neutral-900">
+                          {characteristic.value}
+                          {characteristic.units ? ` ${characteristic.units}` : ''}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
               ))}
-            </dl>
+            </div>
           ) : (
             <p className="text-sm text-neutral-600">No hay características disponibles para este producto.</p>
           )}

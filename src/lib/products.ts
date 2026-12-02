@@ -33,7 +33,19 @@ export async function getProductDetails(productId: number): Promise<ProductDetai
 
   const productDetails = (await getProductDetailsData()).find(({ id_producto }) => id_producto === productId)
 
-  return productDetails ? normalizeProductDetails(productDetails) : null
+  if (!productDetails) {
+    return null
+  }
+
+  const characteristicGroups = new Map<number, { name: string; order: number }>()
+
+  for (const group of await getCharacteristicGroupData()) {
+    if (!characteristicGroups.has(group.id)) {
+      characteristicGroups.set(group.id, { name: group.nombre, order: group.orden })
+    }
+  }
+
+  return normalizeProductDetails(productDetails, characteristicGroups)
 }
 
 async function getProductData(): Promise<ApiProduct[]> {
@@ -111,6 +123,18 @@ async function getProductDetailsData(): Promise<ApiProductDetails[]> {
   await writeFile(productsDetailsFilePath, JSON.stringify(data, null, 2), 'utf8')
 
   return data
+}
+
+async function getCharacteristicGroupData(): Promise<ApiCharacteristicGroup[]> {
+  'use cache'
+
+  const response = await fetch('https://static.compragamer.com/armado/agrupadores_campos')
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch characteristic groups: ${response.status} ${response.statusText}`)
+  }
+
+  return response.json()
 }
 
 async function getLocalProducts(): Promise<ApiProduct[]> {
@@ -247,7 +271,10 @@ function normalizeProductSubcategory(subcategory: ApiProductSubcategory): Produc
   }
 }
 
-function normalizeProductDetails(productDetails: ApiProductDetails): ProductDetails {
+function normalizeProductDetails(
+  productDetails: ApiProductDetails,
+  characteristicGroups: ReadonlyMap<number, { name: string; order: number }>,
+): ProductDetails {
   return {
     productId: productDetails.id_producto,
     description: productDetails.descripcion,
@@ -257,6 +284,8 @@ function normalizeProductDetails(productDetails: ApiProductDetails): ProductDeta
       value: characteristic.valor,
       units: characteristic.unidades,
       groupId: characteristic.id_agrupador,
+      groupName: characteristicGroups.get(characteristic.id_agrupador)?.name ?? `Grupo ${characteristic.id_agrupador}`,
+      categoryOrder: characteristicGroups.get(characteristic.id_agrupador)?.order ?? Number.MAX_SAFE_INTEGER,
       type: characteristic.tipo,
       groupOrder: characteristic.ondenAgrupador,
     })),
@@ -330,6 +359,13 @@ interface ApiProductDetails {
     | null
 }
 
+interface ApiCharacteristicGroup {
+  id: number
+  nombre: string
+  urlImagen: string | null
+  orden: number
+}
+
 interface ApiProductSubcategory {
   id: number
   nombre: string
@@ -378,6 +414,8 @@ export interface ProductCharacteristic {
   value: string
   units: string
   groupId: number
+  groupName: string
+  categoryOrder: number
   type: string
   groupOrder: number
 }
