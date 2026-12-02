@@ -1,17 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
-import type { Product } from '@/src/lib/products'
+import { Product } from '@/src/lib/products'
+import { formatPrice } from '@/src/lib/utils'
 
-const formatPrice = new Intl.NumberFormat('es-AR', {
-  style: 'currency',
-  currency: 'ARS',
-  maximumFractionDigits: 0,
-})
-
-interface ProductCardProps {
-  product: Product
-}
-
-export default function ProductCard({ product }: ProductCardProps) {
+export default function ProductCard({ product }: { product: Product }) {
   const image = product.images.find(({ url }) => url)?.url
   const hasDiscount = product.listPrice > product.specialPrice && product.listPrice > 0
   const discount = hasDiscount ? Math.round((1 - product.specialPrice / product.listPrice) * 100) : 0
@@ -41,10 +32,10 @@ export default function ProductCard({ product }: ProductCardProps) {
         <h2 className="line-clamp-2 min-h-12 text-sm font-medium leading-6 text-neutral-900">{product.name}</h2>
 
         <div className="mt-4">
-          <p className="text-xl font-bold tracking-tight text-neutral-950">{formatPrice.format(product.specialPrice)}</p>
+          <p className="text-xl font-bold tracking-tight text-neutral-950">{formatPrice(product.specialPrice)}</p>
           {hasDiscount && (
             <div className="mt-1 flex items-center gap-2">
-              <span className="text-sm text-neutral-500 line-through">{formatPrice.format(product.listPrice)}</span>
+              <span className="text-sm text-neutral-500 line-through">{formatPrice(product.listPrice)}</span>
               <span className="text-xs font-semibold text-emerald-700">{discount}% menos</span>
             </div>
           )}
