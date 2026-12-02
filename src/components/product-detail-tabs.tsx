@@ -110,13 +110,14 @@ export default function ProductDetailTabs({ characteristics }: { characteristics
                   </h3>
                   <dl className="grid grid-cols-1 divide-y divide-neutral-100 sm:grid-cols-2 sm:gap-x-8">
                     {group.characteristics.map((characteristic, index) => (
-                      <div
-                        key={`${characteristic.id}-${index}`}
-                        className="grid grid-cols-2 gap-4 py-3 text-sm"
-                      >
+                      <div key={`${characteristic.id}-${index}`} className="grid grid-cols-2 gap-4 py-3 text-sm">
                         <dt className="text-neutral-500 uppercase">{characteristic.label}</dt>
                         <dd className="font-medium text-neutral-900">
-                          {characteristic.value}
+                          {characteristic.type === 'booleano'
+                            ? characteristic.value === '1'
+                              ? 'Sí'
+                              : 'No'
+                            : characteristic.value}
                           {characteristic.units ? ` ${characteristic.units}` : ''}
                         </dd>
                       </div>
