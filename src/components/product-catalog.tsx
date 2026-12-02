@@ -8,6 +8,7 @@ import { Product } from '@/src/lib/products'
 export default function ProductCatalog({ products }: { products: Product[] }) {
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<number | null>(null)
   const [priceSortDirection, setPriceSortDirection] = useState<'asc' | 'desc' | null>(null)
+  const [outlet, setOutlet] = useState<boolean | null>(null)
 
   const subcategories = useMemo(() => {
     const subcategoriesById = new Map<number, string>()
@@ -25,6 +26,7 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
       .map(([id, name]) => ({ id, name }))
       .sort((a, b) => a.name.localeCompare(b.name, 'es') || a.id - b.id)
   }, [products])
+
   const subcategoryCounts = useMemo(
     () =>
       products.reduce((counts, product) => {
@@ -33,29 +35,32 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
       }, new Map<number, number>()),
     [products],
   )
+
   const visibleProducts = useMemo(() => {
     const filteredProducts = products.filter(
       (product) => selectedSubcategoryId === null || product.subcategoryId === selectedSubcategoryId,
     )
 
-    if (priceSortDirection === null) {
+    if (priceSortDirection === null && outlet === null) {
       return filteredProducts
     }
 
-    return filteredProducts.sort((a, b) => {
-      const priceDifference = a.specialPrice - b.specialPrice
+    return filteredProducts
+      .filter(({ isOutlet }) => outlet === null || isOutlet === outlet)
+      .sort((a, b) => {
+        const priceDifference = a.specialPrice - b.specialPrice
 
-      if (priceDifference === 0) {
-        return a.id - b.id
-      }
+        if (priceDifference === 0) {
+          return a.id - b.id
+        }
 
-      return priceSortDirection === 'asc' ? priceDifference : -priceDifference
-    })
-  }, [products, selectedSubcategoryId, priceSortDirection])
+        return priceSortDirection === 'asc' ? priceDifference : -priceDifference
+      })
+  }, [products, selectedSubcategoryId, priceSortDirection, outlet])
 
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="mb-6 flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por subcategoría">
           <span className="mr-1 text-sm font-medium text-neutral-600">Categoría:</span>
           <button
@@ -87,6 +92,42 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
               {subcategory.name} {`(${subcategoryCounts.get(subcategory.id) ?? 0})`}
             </button>
           ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por outlet">
+          <span className="mr-1 text-sm font-medium text-neutral-600">Outlet:</span>
+          <button
+            type="button"
+            aria-pressed={outlet === null}
+            onClick={() => setOutlet(null)}
+            className={cx(
+              'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+              outlet === null ? 'bg-indigo-600 text-white' : 'bg-white text-neutral-600 hover:bg-neutral-200',
+            )}
+          >
+            Todos ({products.length})
+          </button>
+          <button
+            type="button"
+            aria-pressed={outlet === true}
+            onClick={() => setOutlet(true)}
+            className={cx(
+              'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+              outlet === true ? 'bg-indigo-600 text-white' : 'bg-white text-neutral-600 hover:bg-neutral-200',
+            )}
+          >
+            Mostrar outlet ({products.filter((product) => product.isOutlet).length})
+          </button>
+          <button
+            type="button"
+            aria-pressed={outlet === false}
+            onClick={() => setOutlet(false)}
+            className={cx(
+              'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+              outlet === false ? 'bg-indigo-600 text-white' : 'bg-white text-neutral-600 hover:bg-neutral-200',
+            )}
+          >
+            Ocultar outlet ({products.filter((product) => !product.isOutlet).length})
+          </button>
         </div>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Ordenar por precio">
           <span className="mr-1 text-sm font-medium text-neutral-600">Ordenar por:</span>
