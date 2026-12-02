@@ -36,16 +36,29 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
     [products],
   )
 
-  const visibleProducts = useMemo(() => {
-    const filteredProducts = products.filter(
-      (product) => selectedSubcategoryId === null || product.subcategoryId === selectedSubcategoryId,
-    )
+  const productsInSelectedSubcategory = useMemo(
+    () =>
+      products.filter(
+        (product) => selectedSubcategoryId === null || product.subcategoryId === selectedSubcategoryId,
+      ),
+    [products, selectedSubcategoryId],
+  )
 
+  const outletCounts = useMemo(
+    () => ({
+      all: productsInSelectedSubcategory.length,
+      outlet: productsInSelectedSubcategory.filter((product) => product.isOutlet).length,
+      nonOutlet: productsInSelectedSubcategory.filter((product) => !product.isOutlet).length,
+    }),
+    [productsInSelectedSubcategory],
+  )
+
+  const visibleProducts = useMemo(() => {
     if (priceSortDirection === null && outlet === null) {
-      return filteredProducts
+      return productsInSelectedSubcategory
     }
 
-    return filteredProducts
+    return productsInSelectedSubcategory
       .filter(({ isOutlet }) => outlet === null || isOutlet === outlet)
       .sort((a, b) => {
         const priceDifference = a.specialPrice - b.specialPrice
@@ -56,7 +69,7 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
 
         return priceSortDirection === 'asc' ? priceDifference : -priceDifference
       })
-  }, [products, selectedSubcategoryId, priceSortDirection, outlet])
+  }, [productsInSelectedSubcategory, priceSortDirection, outlet])
 
   return (
     <>
@@ -104,7 +117,7 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
               outlet === null ? 'bg-indigo-600 text-white' : 'bg-white text-neutral-600 hover:bg-neutral-200',
             )}
           >
-            Todos ({products.length})
+            Todos ({outletCounts.all})
           </button>
           <button
             type="button"
@@ -115,7 +128,7 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
               outlet === true ? 'bg-indigo-600 text-white' : 'bg-white text-neutral-600 hover:bg-neutral-200',
             )}
           >
-            Mostrar outlet ({products.filter((product) => product.isOutlet).length})
+            Mostrar outlet ({outletCounts.outlet})
           </button>
           <button
             type="button"
@@ -126,7 +139,7 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
               outlet === false ? 'bg-indigo-600 text-white' : 'bg-white text-neutral-600 hover:bg-neutral-200',
             )}
           >
-            Ocultar outlet ({products.filter((product) => !product.isOutlet).length})
+            Ocultar outlet ({outletCounts.nonOutlet})
           </button>
         </div>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Ordenar por precio">
