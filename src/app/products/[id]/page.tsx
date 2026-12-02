@@ -1,0 +1,153 @@
+import { Suspense } from 'react'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import ProductImageCarousel from '@/src/components/product-image-carousel'
+import ProductDetailTabs from '@/src/components/product-detail-tabs'
+import { getProductDetails, getProducts } from '@/src/lib/products'
+import { cx, formatPrice } from '@/src/lib/utils'
+import { DynamicIcon } from 'lucide-react/dynamic'
+import { PRODUCT_URL } from '@/src/lib/consts'
+
+export default function ProductDetailPage({ params }: PageProps<'/products/[id]'>) {
+  return (
+    <main className="container mx-auto max-w-6xl px-4">
+      <Link
+        href="/"
+        className="mb-6 inline-flex rounded-lg px-3 py-2 text-sm font-medium text-neutral-600 transition-colors hover:bg-white hover:text-neutral-900"
+      >
+        Volver al catálogo
+      </Link>
+      <Suspense fallback={<ProductDetailFallback />}>
+        <ProductDetails params={params} />
+      </Suspense>
+    </main>
+  )
+}
+
+async function ProductDetails({ params }: Pick<PageProps<'/products/[id]'>, 'params'>) {
+  const { id } = await params
+  const productId = Number(id)
+
+  if (!Number.isSafeInteger(productId) || productId <= 0) {
+    notFound()
+  }
+
+  const product = (await getProducts()).find(({ id }) => id === productId)
+
+  if (!product) {
+    notFound()
+  }
+
+  const productDetails = await getProductDetails(product.id)
+  const imageUrls = product.images.flatMap(({ url }) => (url ? [url] : []))
+  const hasDiscount = product.listPrice > 0 && product.specialPrice < product.listPrice
+  const discount = hasDiscount ? Math.round((1 - product.specialPrice / product.listPrice) * 100) : 0
+  const isAvailable = product.isSellable && product.stock > 0
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-8 lg:grid-cols-2">
+        <ProductImageCarousel key={product.id} images={imageUrls} productName={product.name} />
+        <section>
+          <p className="mb-2 text-sm font-medium text-neutral-500">
+            {product.subcategory?.name ?? `Subcategoría ${product.subcategoryId}`}
+          </p>
+          <h1 className="text-2xl font-semibold text-neutral-950">{product.name}</h1>
+          <p className="mt-2 text-sm text-neutral-500">{product.primaryCodes?.[0] ?? `Producto #${product.id}`}</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            {product.sale && (
+              <span className="rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-700">Oferta</span>
+            )}
+            {product.isOutlet && (
+              <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">Outlet</span>
+            )}
+          </div>
+          <div className="mt-6 rounded-xl border border-neutral-200 bg-white p-5">
+            <p className="text-3xl font-bold tracking-tight text-neutral-950">{formatPrice(product.specialPrice)}</p>
+            {hasDiscount && (
+              <div className="mt-2 flex items-center gap-3">
+                <span className="text-base text-neutral-500 line-through">{formatPrice(product.listPrice)}</span>
+                <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                  {discount}% menos
+                </span>
+              </div>
+            )}
+            <p className={cx('mt-4 text-sm font-medium', isAvailable ? 'text-emerald-700' : 'text-neutral-500')}>
+              {isAvailable ? `Disponible · ${product.stock} en stock` : 'Sin stock'}
+            </p>
+          </div>
+          <dl className="mt-6 grid grid-cols-2 gap-4 rounded-xl border border-neutral-200 bg-white p-5 text-sm">
+            <div>
+              <dt className="text-neutral-500">Subcategoría</dt>
+              <dd className="mt-1 font-medium text-neutral-900">
+                {product.subcategory?.name ?? `Subcategoría ${product.subcategoryId}`}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-neutral-500">Garantía</dt>
+              <dd className="mt-1 font-medium text-neutral-900">
+                {product.warrantyMonths > 0 ? `${product.warrantyMonths} meses` : 'No especificada'}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-neutral-500">Código</dt>
+              <dd className="mt-1 font-medium text-neutral-900">{product.code}</dd>
+            </div>
+            <div>
+              <dt className="text-neutral-500">Producto</dt>
+              <dd className="mt-1 font-medium text-neutral-900">#{product.id}</dd>
+            </div>
+          </dl>
+          {product.isOutlet && product.defectDescription && (
+            <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-5">
+              <h2 className="font-semibold text-amber-900">Detalle de outlet</h2>
+              <p className="mt-2 text-sm text-amber-900">{product.defectDescription}</p>
+            </div>
+          )}
+          {product.promotions.length > 0 && (
+            <section className="mt-6 rounded-xl border border-neutral-200 bg-white p-5">
+              <h2 className="font-semibold text-neutral-900">Promociones</h2>
+              <ul className="mt-2 space-y-2 text-sm text-neutral-700">
+                {product.promotions.map((promotion, index) => (
+                  <li key={promotion.id ?? index}>
+                    {promotion.softwareName ?? 'Promoción'}
+                    {promotion.quantity ? ` · ${promotion.quantity} unidades` : ''}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {productDetails?.description && (
+            <section className="mt-6 rounded-xl border border-neutral-200 bg-white p-5">
+              <h2 className="font-semibold text-neutral-900">Descripción</h2>
+              <p className="mt-2 whitespace-pre-line text-sm text-neutral-700">{productDetails.description}</p>
+            </section>
+          )}
+          <a
+            href={`${PRODUCT_URL}/${product.name.replace(/\s+/g, '_')}_${product.id}`}
+            target="_blank"
+            referrerPolicy="no-referrer"
+            className="mt-8 inline-flex items-center gap-x-1.5 justify-center py-2.5 px-12 bg-[#ec3309] text-white rounded-xl w-full"
+          >
+            Comprar en CompraGamer
+            <DynamicIcon name="external-link" color="white" size={16} />
+          </a>
+        </section>
+      </div>
+      <ProductDetailTabs characteristics={productDetails?.characteristics ?? []} />
+    </div>
+  )
+}
+
+function ProductDetailFallback() {
+  return (
+    <div className="grid gap-8 lg:grid-cols-2" aria-busy="true">
+      <div className="aspect-square animate-pulse rounded-xl bg-white" />
+      <div className="space-y-4">
+        <div className="h-6 w-1/3 animate-pulse rounded bg-neutral-200" />
+        <div className="h-10 w-4/5 animate-pulse rounded bg-neutral-200" />
+        <div className="h-32 animate-pulse rounded-xl bg-white" />
+      </div>
+    </div>
+  )
+}
