@@ -7,6 +7,7 @@ import { Product } from '@/src/lib/products'
 
 export default function ProductCatalog({ products }: { products: Product[] }) {
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<number | null>(null)
+  const [priceSortDirection, setPriceSortDirection] = useState<'asc' | 'desc' | null>(null)
 
   const subcategories = useMemo(() => {
     const subcategoriesById = new Map<number, string>()
@@ -32,43 +33,90 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
       }, new Map<number, number>()),
     [products],
   )
-  const visibleProducts = products.filter(
-    (product) => selectedSubcategoryId === null || product.subcategoryId === selectedSubcategoryId,
-  )
+  const visibleProducts = useMemo(() => {
+    const filteredProducts = products.filter(
+      (product) => selectedSubcategoryId === null || product.subcategoryId === selectedSubcategoryId,
+    )
+
+    if (priceSortDirection === null) {
+      return filteredProducts
+    }
+
+    return filteredProducts.sort((a, b) => {
+      const priceDifference = a.specialPrice - b.specialPrice
+
+      if (priceDifference === 0) {
+        return a.id - b.id
+      }
+
+      return priceSortDirection === 'asc' ? priceDifference : -priceDifference
+    })
+  }, [products, selectedSubcategoryId, priceSortDirection])
 
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por subcategoría">
-        <span className="mr-1 text-sm font-medium text-neutral-600">Categorías:</span>
-        <button
-          type="button"
-          aria-pressed={selectedSubcategoryId === null}
-          onClick={() => setSelectedSubcategoryId(null)}
-          className={cx(
-            'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
-            selectedSubcategoryId === null
-              ? 'bg-indigo-600 text-white'
-              : 'bg-white text-neutral-600 hover:bg-neutral-200',
-          )}
-        >
-          Todas {`(${products.length})`}
-        </button>
-        {subcategories.map((subcategory) => (
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por subcategoría">
+          <span className="mr-1 text-sm font-medium text-neutral-600">Categoría:</span>
           <button
-            key={subcategory.id}
             type="button"
-            aria-pressed={selectedSubcategoryId === subcategory.id}
-            onClick={() => setSelectedSubcategoryId(subcategory.id)}
+            aria-pressed={selectedSubcategoryId === null}
+            onClick={() => setSelectedSubcategoryId(null)}
             className={cx(
               'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
-              selectedSubcategoryId === subcategory.id
+              selectedSubcategoryId === null
                 ? 'bg-indigo-600 text-white'
                 : 'bg-white text-neutral-600 hover:bg-neutral-200',
             )}
           >
-            {subcategory.name} {`(${subcategoryCounts.get(subcategory.id) ?? 0})`}
+            Todas {`(${products.length})`}
           </button>
-        ))}
+          {subcategories.map((subcategory) => (
+            <button
+              key={subcategory.id}
+              type="button"
+              aria-pressed={selectedSubcategoryId === subcategory.id}
+              onClick={() => setSelectedSubcategoryId(subcategory.id)}
+              className={cx(
+                'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+                selectedSubcategoryId === subcategory.id
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-white text-neutral-600 hover:bg-neutral-200',
+              )}
+            >
+              {subcategory.name} {`(${subcategoryCounts.get(subcategory.id) ?? 0})`}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Ordenar por precio">
+          <span className="mr-1 text-sm font-medium text-neutral-600">Ordenar por:</span>
+          <button
+            type="button"
+            aria-pressed={priceSortDirection !== null}
+            onClick={() => setPriceSortDirection('asc')}
+            className={cx(
+              'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+              priceSortDirection === 'asc'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-white text-neutral-600 hover:bg-neutral-200',
+            )}
+          >
+            Menor precio
+          </button>
+          <button
+            type="button"
+            aria-pressed={priceSortDirection !== null}
+            onClick={() => setPriceSortDirection('desc')}
+            className={cx(
+              'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+              priceSortDirection === 'desc'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-white text-neutral-600 hover:bg-neutral-200',
+            )}
+          >
+            Mayor precio
+          </button>
+        </div>
       </div>
       {visibleProducts.length > 0 ? (
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

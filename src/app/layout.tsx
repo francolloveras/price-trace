@@ -20,7 +20,7 @@ export default function RootLayout({ children }: { children: Readonly<React.Reac
     <html lang="es" className={`${geistSans.className} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <Header />
-        <div className="flex-1">{children}</div>
+        <div className="flex-1 py-9">{children}</div>
         <Footer />
       </body>
     </html>
