@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'fs/promises'
 import path from 'path'
-import { IMAGES_API_URL, LOCAL_PRODUCTS_DIR } from '@/src/lib/consts'
+import { IGNORE_CATEGORIES, IMAGES_API_URL, LOCAL_PRODUCTS_DIR } from '@/src/lib/consts'
 
 const productsFilePath = path.join(process.cwd(), LOCAL_PRODUCTS_DIR, 'products.json')
 const productsImagesFilePath = path.join(process.cwd(), LOCAL_PRODUCTS_DIR, 'products_images.json')
@@ -21,7 +21,9 @@ export async function getProducts(): Promise<Product[]> {
     }
   }
 
-  return products.map((product) => normalizeProduct(product, imageIndex, subcategoriesById))
+  return products
+    .filter(({ id_subcategoria }) => !IGNORE_CATEGORIES.includes(id_subcategoria))
+    .map((product) => normalizeProduct(product, imageIndex, subcategoriesById))
 }
 
 async function getProductData(): Promise<ApiProduct[]> {
