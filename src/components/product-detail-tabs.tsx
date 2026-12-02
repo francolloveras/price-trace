@@ -68,7 +68,11 @@ export default function ProductDetailTabs({ characteristics }: { characteristics
 
   return (
     <div className="space-y-3">
-      <div className="flex gap-2" role="tablist" aria-label="Información del producto">
+      <div
+        className="p-1.5 bg-white rounded-xl border border-neutral-200"
+        role="tablist"
+        aria-label="Información del producto"
+      >
         {tabs.map((tab, index) => (
           <button
             key={tab.id}
@@ -84,8 +88,10 @@ export default function ProductDetailTabs({ characteristics }: { characteristics
             onClick={() => setActiveTab(tab.id)}
             onKeyDown={(event) => handleTabKeyDown(event, index)}
             className={cx(
-              'rounded-xl px-4 py-2 text-sm font-medium transition-colors',
-              activeTab === tab.id ? 'bg-indigo-600 text-white' : 'bg-white text-neutral-600 hover:bg-neutral-200',
+              'rounded-lg px-4 py-2 text-sm font-medium transition-colors',
+              activeTab === tab.id
+                ? 'bg-indigo-600 text-white shadow'
+                : 'bg-white text-neutral-600 hover:text-neutral-900',
             )}
           >
             {tab.label}
