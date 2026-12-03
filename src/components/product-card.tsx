@@ -19,6 +19,11 @@ export default function ProductCard({ product }: { product: Product }) {
             {product.isOutlet && (
               <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">Outlet</span>
             )}
+            {product.comboSpecialPrice && (
+              <span className="rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-semibold text-indigo-800">
+                Combo
+              </span>
+            )}
           </div>
           {image ? (
             <img src={image} alt={product.name} className="h-full w-full object-contain" />

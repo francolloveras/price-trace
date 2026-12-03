@@ -25,6 +25,9 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
   const outlet: boolean | null =
     outletParam === 'true' ? true : outletParam === 'false' ? false : null
 
+  const comboParam = searchParams.get('combo')
+  const combo: boolean | null = comboParam === 'true' ? true : comboParam === 'false' ? false : null
+
   function updateParams(updates: Record<string, string | null>) {
     const params = new URLSearchParams(searchParams.toString())
 
@@ -81,9 +84,20 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
     [productsInSelectedSubcategory],
   )
 
+  const comboCounts = useMemo(
+    () => ({
+      all: productsInSelectedSubcategory.length,
+      combo: productsInSelectedSubcategory.filter((product) => product.comboSpecialPrice !== null).length,
+      nonCombo: productsInSelectedSubcategory.filter((product) => product.comboSpecialPrice === null).length,
+    }),
+    [productsInSelectedSubcategory],
+  )
+
   const visibleProducts = useMemo(() => {
     const filteredProducts = productsInSelectedSubcategory.filter(
-      ({ isOutlet }) => outlet === null || isOutlet === outlet,
+      (product) =>
+        (outlet === null || product.isOutlet === outlet) &&
+        (combo === null || (product.comboSpecialPrice !== null) === combo),
     )
 
     if (priceSortDirection === null) {
@@ -99,7 +113,7 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
 
       return priceSortDirection === 'asc' ? priceDifference : -priceDifference
     })
-  }, [productsInSelectedSubcategory, priceSortDirection, outlet])
+  }, [productsInSelectedSubcategory, priceSortDirection, outlet, combo])
 
   return (
     <>
@@ -191,6 +205,42 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
               )}
             >
               Ocultar outlet ({outletCounts.nonOutlet})
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por combo">
+            <span className="mr-1 text-sm font-medium text-neutral-600">Combo:</span>
+            <button
+              type="button"
+              aria-pressed={combo === null}
+              onClick={() => updateParams({ combo: null })}
+              className={cx(
+                'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+                combo === null ? 'bg-indigo-600 text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200',
+              )}
+            >
+              Todos ({comboCounts.all})
+            </button>
+            <button
+              type="button"
+              aria-pressed={combo === true}
+              onClick={() => updateParams({ combo: 'true' })}
+              className={cx(
+                'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+                combo === true ? 'bg-indigo-600 text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200',
+              )}
+            >
+              Mostrar combo ({comboCounts.combo})
+            </button>
+            <button
+              type="button"
+              aria-pressed={combo === false}
+              onClick={() => updateParams({ combo: 'false' })}
+              className={cx(
+                'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+                combo === false ? 'bg-indigo-600 text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200',
+              )}
+            >
+              Ocultar combo ({comboCounts.nonCombo})
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Ordenar por precio">
