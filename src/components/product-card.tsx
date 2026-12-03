@@ -19,9 +19,7 @@ export default function ProductCard({ product }: { product: Product }) {
             <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">Outlet</span>
           )}
           {product.comboSpecialPrice && (
-            <span className="rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-semibold text-indigo-800">
-              Combo
-            </span>
+            <span className="rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-semibold text-indigo-800">Combo</span>
           )}
         </div>
         <ProductImageCarousel images={images} productName={product.name} compact />
@@ -34,9 +32,7 @@ export default function ProductCard({ product }: { product: Product }) {
           <div className="mt-1 flex h-5 items-center gap-2">
             {cashDiscount && (
               <>
-                <span className="text-sm text-neutral-500 line-through">
-                  {formatPrice(cashDiscount.previousPrice)}
-                </span>
+                <span className="text-sm text-neutral-500 line-through">{formatPrice(cashDiscount.previousPrice)}</span>
                 <span className="text-xs font-semibold text-emerald-700">{cashDiscount.percentage}% menos</span>
               </>
             )}
@@ -47,7 +43,7 @@ export default function ProductCard({ product }: { product: Product }) {
             Precio de lista <strong className="font-medium text-neutral-800">{formatPrice(product.listPrice)}</strong>
           </span>
           <span className={isAvailable ? 'font-medium text-emerald-700' : 'font-medium text-neutral-500'}>
-            {isAvailable ? `Disponible · ${product.stock} en stock` : 'Sin stock'}
+            {isAvailable ? `${product.stock} en stock` : 'Sin stock'}
           </span>
         </div>
         <span className="mt-4 inline-flex w-full justify-center rounded-lg bg-neutral-100 px-4 py-2.5 text-sm font-semibold text-neutral-800 transition-colors group-hover:bg-indigo-600 group-hover:text-white">

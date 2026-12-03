@@ -130,7 +130,7 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
           <DynamicIcon
             name="search"
             aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400"
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
           />
           <input
             type="search"
@@ -193,46 +193,69 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
             <label htmlFor="outlet-filter" className="block text-sm font-medium text-neutral-700">
               Outlet
             </label>
-            <select
-              id="outlet-filter"
-              value={outlet === null ? 'all' : String(outlet)}
-              onChange={(event) => updateParams({ outlet: event.target.value === 'all' ? null : event.target.value })}
-              className="mt-1 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-            >
-              <option value="all">Todos ({outletCounts.all})</option>
-              <option value="true">Mostrar outlet ({outletCounts.outlet})</option>
-              <option value="false">Ocultar outlet ({outletCounts.nonOutlet})</option>
-            </select>
+            <div className="relative mt-1">
+              <select
+                id="outlet-filter"
+                value={outlet === null ? 'all' : String(outlet)}
+                onChange={(event) => updateParams({ outlet: event.target.value === 'all' ? null : event.target.value })}
+                className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+              >
+                <option value="all">Todos ({outletCounts.all})</option>
+                <option value="true">Mostrar outlet ({outletCounts.outlet})</option>
+                <option value="false">Ocultar outlet ({outletCounts.nonOutlet})</option>
+              </select>
+              <DynamicIcon
+                name="chevron-down"
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
+              />
+            </div>
           </div>
           <div>
             <label htmlFor="combo-filter" className="block text-sm font-medium text-neutral-700">
               Combo
             </label>
-            <select
-              id="combo-filter"
-              value={combo === null ? 'all' : String(combo)}
-              onChange={(event) => updateParams({ combo: event.target.value === 'all' ? null : event.target.value })}
-              className="mt-1 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-            >
-              <option value="all">Todos ({comboCounts.all})</option>
-              <option value="true">Mostrar combo ({comboCounts.combo})</option>
-              <option value="false">Ocultar combo ({comboCounts.nonCombo})</option>
-            </select>
+            <div className="relative mt-1">
+              <select
+                id="combo-filter"
+                value={combo === null ? 'all' : String(combo)}
+                onChange={(event) => updateParams({ combo: event.target.value === 'all' ? null : event.target.value })}
+                className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+              >
+                <option value="all">Todos ({comboCounts.all})</option>
+                <option value="true">Mostrar combo ({comboCounts.combo})</option>
+                <option value="false">Ocultar combo ({comboCounts.nonCombo})</option>
+              </select>
+              <DynamicIcon
+                name="chevron-down"
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
+              />
+            </div>
           </div>
           <div>
             <label htmlFor="price-sort" className="block text-sm font-medium text-neutral-700">
               Ordenar por precio
             </label>
-            <select
-              id="price-sort"
-              value={priceSortDirection ?? 'default'}
-              onChange={(event) => updateParams({ sort: event.target.value === 'default' ? null : event.target.value })}
-              className="mt-1 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-            >
-              <option value="default">Predeterminado</option>
-              <option value="asc">Menor precio</option>
-              <option value="desc">Mayor precio</option>
-            </select>
+            <div className="relative mt-1">
+              <select
+                id="price-sort"
+                value={priceSortDirection ?? 'default'}
+                onChange={(event) =>
+                  updateParams({ sort: event.target.value === 'default' ? null : event.target.value })
+                }
+                className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+              >
+                <option value="default">Predeterminado</option>
+                <option value="asc">Menor precio</option>
+                <option value="desc">Mayor precio</option>
+              </select>
+              <DynamicIcon
+                name="chevron-down"
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
+              />
+            </div>
           </div>
         </div>
       </aside>
