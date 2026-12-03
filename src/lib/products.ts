@@ -64,7 +64,7 @@ async function getProductData(): Promise<ApiProduct[]> {
   }
 
   const data: ApiProduct[] = await response.json()
-  await writeFile(productsFilePath, JSON.stringify(data, null, 2), 'utf8')
+  await writeLocalCache(productsFilePath, data)
 
   return data
 }
@@ -85,7 +85,7 @@ async function getProductImageData(): Promise<ApiProductImageIndex> {
   }
 
   const data: ApiProductImageIndex = await response.json()
-  await writeFile(productsImagesFilePath, JSON.stringify(data, null, 2), 'utf8')
+  await writeLocalCache(productsImagesFilePath, data)
 
   return data
 }
@@ -120,9 +120,17 @@ async function getProductDetailsData(): Promise<ApiProductDetails[]> {
   }
 
   const data: ApiProductDetails[] = await response.json()
-  await writeFile(productsDetailsFilePath, JSON.stringify(data, null, 2), 'utf8')
+  await writeLocalCache(productsDetailsFilePath, data)
 
   return data
+}
+
+async function writeLocalCache(filePath: string, data: object): Promise<void> {
+  if (process.env.NODE_ENV === 'production' || !existsSync(path.dirname(filePath))) {
+    return
+  }
+
+  await writeFile(filePath, JSON.stringify(data, null, 2), 'utf8')
 }
 
 async function getCharacteristicGroupData(): Promise<ApiCharacteristicGroup[]> {
