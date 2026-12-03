@@ -8,16 +8,11 @@ import { getProductDetails, getProducts } from '@/src/lib/products'
 import { cx, formatPrice, getPriceDiscount } from '@/src/lib/utils'
 import { DynamicIcon } from 'lucide-react/dynamic'
 import { PRODUCT_URL } from '@/src/lib/consts'
+import ProductBreadcrumb from '@/src/components/product-breadcrumb'
 
 export default function ProductDetailPage({ params }: PageProps<'/products/[id]'>) {
   return (
     <main className="container mx-auto max-w-6xl px-4">
-      <Link
-        href="/"
-        className="mb-6 inline-flex rounded-lg px-3 py-2 text-sm font-medium text-neutral-600 transition-colors hover:bg-white hover:text-neutral-900"
-      >
-        Volver al catálogo
-      </Link>
       <Suspense fallback={<ProductDetailFallback />}>
         <ProductDetails params={params} />
       </Suspense>
@@ -54,6 +49,7 @@ async function ProductDetails({ params }: Pick<PageProps<'/products/[id]'>, 'par
 
   return (
     <div className="space-y-6">
+      <ProductBreadcrumb product={product} />
       <div className="grid gap-8 lg:grid-cols-2">
         <ProductImageCarousel key={product.id} images={imageUrls} productName={product.name} />
         <section>
