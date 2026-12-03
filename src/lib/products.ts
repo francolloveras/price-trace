@@ -201,7 +201,9 @@ function normalizeProduct(
   imageIndex: ApiProductImageIndex,
   subcategoriesById: ReadonlyMap<number, ProductSubcategory>,
 ): Product {
-  const imageData = imageIndex[String(product.id_producto)]?.imagenes ?? []
+  const productImages = imageIndex[String(product.id_producto)]
+  const imageData = productImages?.imagenes ?? []
+  const integratorImages = productImages?.integradores?.flatMap(({ imagenes }) => imagenes) ?? []
   const metadataImages = product.imagenes ?? []
   const images: ProductImage[] = metadataImages.map((metadata) => {
     const image = imageData.find(({ orden }) => orden === metadata.orden)
@@ -222,6 +224,20 @@ function normalizeProduct(
         order: image.orden,
         url: `${IMAGES_API_URL}${image.path}`,
       })
+    }
+  }
+
+  const knownImageUrls = new Set(images.flatMap(({ url }) => (url ? [url] : [])))
+
+  for (const image of integratorImages) {
+    const url = `${IMAGES_API_URL}${image.path}`
+
+    if (!knownImageUrls.has(url)) {
+      images.push({
+        order: image.orden,
+        url,
+      })
+      knownImageUrls.add(url)
     }
   }
 
@@ -404,7 +420,13 @@ interface ApiProductImageIndex {
       path: string
       orden: number
     }[]
-    integradores: unknown[]
+    integradores: {
+      id_integrador: number
+      imagenes: {
+        path: string
+        orden: number
+      }[]
+    }[]
   }
 }
 
