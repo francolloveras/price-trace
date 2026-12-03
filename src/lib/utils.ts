@@ -12,3 +12,14 @@ export function formatPrice(price: number): string {
     maximumFractionDigits: 0,
   }).format(price)
 }
+
+export function getPriceDiscount(currentPrice: number, previousPrice: number | null) {
+  if (previousPrice === null || previousPrice <= 0 || previousPrice <= currentPrice) {
+    return null
+  }
+
+  return {
+    previousPrice,
+    percentage: Math.round(((previousPrice - currentPrice) / previousPrice) * 100),
+  }
+}

@@ -277,7 +277,7 @@ function normalizeProductDetails(
 ): ProductDetails {
   return {
     productId: productDetails.id_producto,
-    description: productDetails.descripcion,
+    description: productDetails.descripcion?.descripcion ?? null,
     characteristics: (productDetails.caracteristicas ?? []).map((characteristic) => ({
       id: characteristic.id,
       label: characteristic.etiqueta,
@@ -345,7 +345,11 @@ interface ApiProduct {
 
 interface ApiProductDetails {
   id_producto: number
-  descripcion: string | null
+  descripcion: {
+    titulo: string
+    descripcion: string
+    mostrar_texto_outlet: boolean
+  } | null
   caracteristicas:
     | {
         id: number

@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import ProductImageCarousel from '@/src/components/product-image-carousel'
 import ProductDetailTabs from '@/src/components/product-detail-tabs'
 import { getProductDetails, getProducts } from '@/src/lib/products'
-import { cx, formatPrice } from '@/src/lib/utils'
+import { cx, formatPrice, getPriceDiscount } from '@/src/lib/utils'
 import { DynamicIcon } from 'lucide-react/dynamic'
 import { PRODUCT_URL } from '@/src/lib/consts'
 
@@ -40,8 +40,7 @@ async function ProductDetails({ params }: Pick<PageProps<'/products/[id]'>, 'par
 
   const productDetails = await getProductDetails(product.id)
   const imageUrls = product.images.flatMap(({ url }) => (url ? [url] : []))
-  const hasDiscount = product.listPrice > 0 && product.specialPrice < product.listPrice
-  const discount = hasDiscount ? Math.round((1 - product.specialPrice / product.listPrice) * 100) : 0
+  const cashDiscount = getPriceDiscount(product.specialPrice, product.previousSpecialPrice)
   const isAvailable = product.isSellable && product.stock > 0
 
   return (
@@ -55,7 +54,10 @@ async function ProductDetails({ params }: Pick<PageProps<'/products/[id]'>, 'par
           <h1 className="text-2xl font-semibold text-neutral-950">{product.name}</h1>
           <p className="mt-2 text-sm text-neutral-500">{product.primaryCodes?.[0] ?? `Producto #${product.id}`}</p>
           <div className="mt-5 flex flex-wrap gap-2">
-            {product.sale && (
+            <span className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">
+              #{product.id}
+            </span>
+            {cashDiscount && (
               <span className="rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-700">Oferta</span>
             )}
             {product.isOutlet && (
@@ -64,14 +66,23 @@ async function ProductDetails({ params }: Pick<PageProps<'/products/[id]'>, 'par
           </div>
           <div className="mt-6 rounded-xl border border-neutral-200 bg-white p-5">
             <p className="text-3xl font-bold tracking-tight text-neutral-950">{formatPrice(product.specialPrice)}</p>
-            {hasDiscount && (
+            {cashDiscount && (
               <div className="mt-2 flex items-center gap-3">
-                <span className="text-base text-neutral-500 line-through">{formatPrice(product.listPrice)}</span>
+                <span className="text-base text-neutral-500 line-through">
+                  {formatPrice(cashDiscount.previousPrice)}
+                </span>
                 <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
-                  {discount}% menos
+                  {cashDiscount.percentage}% menos
                 </span>
               </div>
             )}
+            <div className="mt-3">
+              <p className="text-base text-neutral-800">
+                Precio de lista{' '}
+                <strong className="font-medium text-neutral-900">{formatPrice(product.listPrice)}</strong>
+              </p>
+              <p className="text-sm text-neutral-800">Abonando con billeteras virtuales o tarjeta de crédito.</p>
+            </div>
             <p className={cx('mt-4 text-sm font-medium', isAvailable ? 'text-emerald-700' : 'text-neutral-500')}>
               {isAvailable ? `Disponible · ${product.stock} en stock` : 'Sin stock'}
             </p>
@@ -94,8 +105,8 @@ async function ProductDetails({ params }: Pick<PageProps<'/products/[id]'>, 'par
               <dd className="mt-1 font-medium text-neutral-900">{product.code}</dd>
             </div>
             <div>
-              <dt className="text-neutral-500">Producto</dt>
-              <dd className="mt-1 font-medium text-neutral-900">#{product.id}</dd>
+              <dt className="text-neutral-500">IVA</dt>
+              <dd className="mt-1 font-medium text-neutral-900">{product.vatRate}%</dd>
             </div>
           </dl>
           {product.isOutlet && product.defectDescription && (
@@ -120,7 +131,7 @@ async function ProductDetails({ params }: Pick<PageProps<'/products/[id]'>, 'par
           {productDetails?.description && (
             <section className="mt-6 rounded-xl border border-neutral-200 bg-white p-5">
               <h2 className="font-semibold text-neutral-900">Descripción</h2>
-              <p className="mt-2 whitespace-pre-line text-sm text-neutral-700">{productDetails.description}</p>
+              <div dangerouslySetInnerHTML={{ __html: productDetails.description }} />
             </section>
           )}
           <a
