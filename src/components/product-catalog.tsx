@@ -2,15 +2,15 @@
 
 import { useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { ChevronDown } from 'lucide-react'
 import ProductCard from '@/src/components/product-card'
 import { cx } from '@/src/lib/utils'
 import { Product } from '@/src/lib/products'
+import { DynamicIcon } from 'lucide-react/dynamic'
 
 export default function ProductCatalog({ products }: { products: Product[] }) {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [categorySearch, setCategorySearch] = useState('')
 
   const categoryParam = searchParams.get('categoryId')
   const categoryId = categoryParam && /^\d+$/.test(categoryParam) ? Number(categoryParam) : null
@@ -18,12 +18,10 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
     categoryId !== null && products.some(({ subcategoryId }) => subcategoryId === categoryId) ? categoryId : null
 
   const sortParam = searchParams.get('sort')
-  const priceSortDirection: 'asc' | 'desc' | null =
-    sortParam === 'asc' || sortParam === 'desc' ? sortParam : null
+  const priceSortDirection: 'asc' | 'desc' | null = sortParam === 'asc' || sortParam === 'desc' ? sortParam : null
 
   const outletParam = searchParams.get('outlet')
-  const outlet: boolean | null =
-    outletParam === 'true' ? true : outletParam === 'false' ? false : null
+  const outlet: boolean | null = outletParam === 'true' ? true : outletParam === 'false' ? false : null
 
   const comboParam = searchParams.get('combo')
   const combo: boolean | null = comboParam === 'true' ? true : comboParam === 'false' ? false : null
@@ -59,6 +57,12 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
       .map(([id, name]) => ({ id, name }))
       .sort((a, b) => a.name.localeCompare(b.name, 'es') || a.id - b.id)
   }, [products])
+
+  const filteredSubcategories = useMemo(() => {
+    const searchTerm = categorySearch.trim().toLocaleLowerCase('es')
+
+    return subcategories.filter((subcategory) => subcategory.name.toLocaleLowerCase('es').includes(searchTerm))
+  }, [subcategories, categorySearch])
 
   const subcategoryCounts = useMemo(
     () =>
@@ -116,173 +120,133 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
   }, [productsInSelectedSubcategory, priceSortDirection, outlet, combo])
 
   return (
-    <>
-      <div className="mb-4">
-        <button
-          type="button"
-          aria-expanded={filtersOpen}
-          aria-controls="product-filters"
-          onClick={() => setFiltersOpen((isOpen) => !isOpen)}
-          className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50"
-        >
-          Filtros
-          <ChevronDown
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <aside
+        className="h-fit rounded-xl border border-neutral-200 bg-white p-4 lg:sticky lg:top-4"
+        aria-label="Categorías"
+      >
+        <h2 className="text-base font-semibold text-neutral-900">Categorías</h2>
+        <div className="relative mt-3">
+          <DynamicIcon
+            name="search"
             aria-hidden="true"
-            className={`h-4 w-4 transition-transform ${filtersOpen ? 'rotate-180' : ''}`}
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400"
           />
-        </button>
+          <input
+            type="search"
+            aria-label="Buscar categorías"
+            placeholder="Buscar categoría..."
+            value={categorySearch}
+            onChange={(event) => setCategorySearch(event.target.value)}
+            className="w-full rounded-lg border border-neutral-200 bg-white py-2 pl-9 pr-3 text-sm text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+          />
+        </div>
         <div
-          id="product-filters"
-          hidden={!filtersOpen}
-          className={cx(
-            'mt-3 rounded-xl border border-neutral-200 bg-white p-4',
-            filtersOpen ? 'flex flex-col gap-4' : 'hidden',
-          )}
+          className="mt-4 max-h-[60vh] space-y-1 overflow-y-auto pr-1"
+          role="group"
+          aria-label="Filtrar por categoría"
         >
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por subcategoría">
-            <span className="mr-1 text-sm font-medium text-neutral-600">Categoría:</span>
-            <button
-              type="button"
-              aria-pressed={selectedSubcategoryId === null}
-              onClick={() => updateParams({ categoryId: null })}
-              className={cx(
-                'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
-                selectedSubcategoryId === null
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200',
-              )}
-            >
-              Todas {`(${products.length})`}
-            </button>
-            {subcategories.map((subcategory) => (
+          <button
+            type="button"
+            aria-pressed={selectedSubcategoryId === null}
+            onClick={() => updateParams({ categoryId: null })}
+            className={cx(
+              'flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors',
+              selectedSubcategoryId === null ? 'bg-indigo-600 text-white' : 'text-neutral-700 hover:bg-neutral-100',
+            )}
+          >
+            <span>Todas</span>
+            <span className={selectedSubcategoryId === null ? 'text-indigo-100' : 'text-neutral-500'}>
+              {products.length}
+            </span>
+          </button>
+          {filteredSubcategories.length > 0 ? (
+            filteredSubcategories.map((subcategory) => (
               <button
                 key={subcategory.id}
                 type="button"
                 aria-pressed={selectedSubcategoryId === subcategory.id}
                 onClick={() => updateParams({ categoryId: String(subcategory.id) })}
                 className={cx(
-                  'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+                  'flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors',
                   selectedSubcategoryId === subcategory.id
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200',
+                    ? 'bg-indigo-600 font-medium text-white'
+                    : 'text-neutral-700 hover:bg-neutral-100',
                 )}
               >
-                {subcategory.name} {`(${subcategoryCounts.get(subcategory.id) ?? 0})`}
+                <span className="min-w-0 wrap-break-words">{subcategory.name}</span>
+                <span
+                  className={
+                    selectedSubcategoryId === subcategory.id ? 'shrink-0 text-indigo-100' : 'shrink-0 text-neutral-500'
+                  }
+                >
+                  {subcategoryCounts.get(subcategory.id) ?? 0}
+                </span>
               </button>
-            ))}
+            ))
+          ) : (
+            <p className="px-3 py-2 text-sm text-neutral-500">No se encontraron categorías.</p>
+          )}
+        </div>
+        <div className="mt-4 space-y-3 border-t border-neutral-200 pt-4">
+          <div>
+            <label htmlFor="outlet-filter" className="block text-sm font-medium text-neutral-700">
+              Outlet
+            </label>
+            <select
+              id="outlet-filter"
+              value={outlet === null ? 'all' : String(outlet)}
+              onChange={(event) => updateParams({ outlet: event.target.value === 'all' ? null : event.target.value })}
+              className="mt-1 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+            >
+              <option value="all">Todos ({outletCounts.all})</option>
+              <option value="true">Mostrar outlet ({outletCounts.outlet})</option>
+              <option value="false">Ocultar outlet ({outletCounts.nonOutlet})</option>
+            </select>
           </div>
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por outlet">
-            <span className="mr-1 text-sm font-medium text-neutral-600">Outlet:</span>
-            <button
-              type="button"
-              aria-pressed={outlet === null}
-              onClick={() => updateParams({ outlet: null })}
-              className={cx(
-                'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
-                outlet === null ? 'bg-indigo-600 text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200',
-              )}
+          <div>
+            <label htmlFor="combo-filter" className="block text-sm font-medium text-neutral-700">
+              Combo
+            </label>
+            <select
+              id="combo-filter"
+              value={combo === null ? 'all' : String(combo)}
+              onChange={(event) => updateParams({ combo: event.target.value === 'all' ? null : event.target.value })}
+              className="mt-1 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
             >
-              Todos ({outletCounts.all})
-            </button>
-            <button
-              type="button"
-              aria-pressed={outlet === true}
-              onClick={() => updateParams({ outlet: 'true' })}
-              className={cx(
-                'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
-                outlet === true ? 'bg-indigo-600 text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200',
-              )}
-            >
-              Mostrar outlet ({outletCounts.outlet})
-            </button>
-            <button
-              type="button"
-              aria-pressed={outlet === false}
-              onClick={() => updateParams({ outlet: 'false' })}
-              className={cx(
-                'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
-                outlet === false ? 'bg-indigo-600 text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200',
-              )}
-            >
-              Ocultar outlet ({outletCounts.nonOutlet})
-            </button>
+              <option value="all">Todos ({comboCounts.all})</option>
+              <option value="true">Mostrar combo ({comboCounts.combo})</option>
+              <option value="false">Ocultar combo ({comboCounts.nonCombo})</option>
+            </select>
           </div>
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por combo">
-            <span className="mr-1 text-sm font-medium text-neutral-600">Combo:</span>
-            <button
-              type="button"
-              aria-pressed={combo === null}
-              onClick={() => updateParams({ combo: null })}
-              className={cx(
-                'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
-                combo === null ? 'bg-indigo-600 text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200',
-              )}
+          <div>
+            <label htmlFor="price-sort" className="block text-sm font-medium text-neutral-700">
+              Ordenar por precio
+            </label>
+            <select
+              id="price-sort"
+              value={priceSortDirection ?? 'default'}
+              onChange={(event) => updateParams({ sort: event.target.value === 'default' ? null : event.target.value })}
+              className="mt-1 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
             >
-              Todos ({comboCounts.all})
-            </button>
-            <button
-              type="button"
-              aria-pressed={combo === true}
-              onClick={() => updateParams({ combo: 'true' })}
-              className={cx(
-                'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
-                combo === true ? 'bg-indigo-600 text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200',
-              )}
-            >
-              Mostrar combo ({comboCounts.combo})
-            </button>
-            <button
-              type="button"
-              aria-pressed={combo === false}
-              onClick={() => updateParams({ combo: 'false' })}
-              className={cx(
-                'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
-                combo === false ? 'bg-indigo-600 text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200',
-              )}
-            >
-              Ocultar combo ({comboCounts.nonCombo})
-            </button>
-          </div>
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Ordenar por precio">
-            <span className="mr-1 text-sm font-medium text-neutral-600">Ordenar por:</span>
-            <button
-              type="button"
-              aria-pressed={priceSortDirection === 'asc'}
-              onClick={() => updateParams({ sort: 'asc' })}
-              className={cx(
-                'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
-                priceSortDirection === 'asc'
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200',
-              )}
-            >
-              Menor precio
-            </button>
-            <button
-              type="button"
-              aria-pressed={priceSortDirection === 'desc'}
-              onClick={() => updateParams({ sort: 'desc' })}
-              className={cx(
-                'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
-                priceSortDirection === 'desc'
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200',
-              )}
-            >
-              Mayor precio
-            </button>
+              <option value="default">Predeterminado</option>
+              <option value="asc">Menor precio</option>
+              <option value="desc">Mayor precio</option>
+            </select>
           </div>
         </div>
+      </aside>
+      <div className="min-w-0">
+        {visibleProducts.length > 0 ? (
+          <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {visibleProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </section>
+        ) : (
+          <p className="text-neutral-600">No hay productos que coincidan con los filtros seleccionados.</p>
+        )}
       </div>
-      {visibleProducts.length > 0 ? (
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {visibleProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </section>
-      ) : (
-        <p className="text-neutral-600">No hay productos que coincidan con los filtros seleccionados.</p>
-      )}
-    </>
+    </div>
   )
 }
