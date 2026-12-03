@@ -1,16 +1,44 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { ChevronDown } from 'lucide-react'
 import ProductCard from '@/src/components/product-card'
 import { cx } from '@/src/lib/utils'
 import { Product } from '@/src/lib/products'
 
 export default function ProductCatalog({ products }: { products: Product[] }) {
-  const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<number | null>(null)
-  const [priceSortDirection, setPriceSortDirection] = useState<'asc' | 'desc' | null>(null)
-  const [outlet, setOutlet] = useState<boolean | null>(null)
+  const router = useRouter()
+  const searchParams = useSearchParams()
   const [filtersOpen, setFiltersOpen] = useState(false)
+
+  const categoryParam = searchParams.get('categoryId')
+  const categoryId = categoryParam && /^\d+$/.test(categoryParam) ? Number(categoryParam) : null
+  const selectedSubcategoryId =
+    categoryId !== null && products.some(({ subcategoryId }) => subcategoryId === categoryId) ? categoryId : null
+
+  const sortParam = searchParams.get('sort')
+  const priceSortDirection: 'asc' | 'desc' | null =
+    sortParam === 'asc' || sortParam === 'desc' ? sortParam : null
+
+  const outletParam = searchParams.get('outlet')
+  const outlet: boolean | null =
+    outletParam === 'true' ? true : outletParam === 'false' ? false : null
+
+  function updateParams(updates: Record<string, string | null>) {
+    const params = new URLSearchParams(searchParams.toString())
+
+    for (const [key, value] of Object.entries(updates)) {
+      if (value === null) {
+        params.delete(key)
+      } else {
+        params.set(key, value)
+      }
+    }
+
+    const query = params.toString()
+    router.replace(query ? `/?${query}` : '/', { scroll: false })
+  }
 
   const subcategories = useMemo(() => {
     const subcategoriesById = new Map<number, string>()
@@ -54,21 +82,23 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
   )
 
   const visibleProducts = useMemo(() => {
-    if (priceSortDirection === null && outlet === null) {
-      return productsInSelectedSubcategory
+    const filteredProducts = productsInSelectedSubcategory.filter(
+      ({ isOutlet }) => outlet === null || isOutlet === outlet,
+    )
+
+    if (priceSortDirection === null) {
+      return filteredProducts
     }
 
-    return productsInSelectedSubcategory
-      .filter(({ isOutlet }) => outlet === null || isOutlet === outlet)
-      .sort((a, b) => {
-        const priceDifference = a.specialPrice - b.specialPrice
+    return [...filteredProducts].sort((a, b) => {
+      const priceDifference = a.specialPrice - b.specialPrice
 
-        if (priceDifference === 0) {
-          return a.id - b.id
-        }
+      if (priceDifference === 0) {
+        return a.id - b.id
+      }
 
-        return priceSortDirection === 'asc' ? priceDifference : -priceDifference
-      })
+      return priceSortDirection === 'asc' ? priceDifference : -priceDifference
+    })
   }, [productsInSelectedSubcategory, priceSortDirection, outlet])
 
   return (
@@ -100,7 +130,7 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
             <button
               type="button"
               aria-pressed={selectedSubcategoryId === null}
-              onClick={() => setSelectedSubcategoryId(null)}
+              onClick={() => updateParams({ categoryId: null })}
               className={cx(
                 'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
                 selectedSubcategoryId === null
@@ -115,7 +145,7 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
                 key={subcategory.id}
                 type="button"
                 aria-pressed={selectedSubcategoryId === subcategory.id}
-                onClick={() => setSelectedSubcategoryId(subcategory.id)}
+                onClick={() => updateParams({ categoryId: String(subcategory.id) })}
                 className={cx(
                   'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
                   selectedSubcategoryId === subcategory.id
@@ -132,7 +162,7 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
             <button
               type="button"
               aria-pressed={outlet === null}
-              onClick={() => setOutlet(null)}
+              onClick={() => updateParams({ outlet: null })}
               className={cx(
                 'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
                 outlet === null ? 'bg-indigo-600 text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200',
@@ -143,7 +173,7 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
             <button
               type="button"
               aria-pressed={outlet === true}
-              onClick={() => setOutlet(true)}
+              onClick={() => updateParams({ outlet: 'true' })}
               className={cx(
                 'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
                 outlet === true ? 'bg-indigo-600 text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200',
@@ -154,7 +184,7 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
             <button
               type="button"
               aria-pressed={outlet === false}
-              onClick={() => setOutlet(false)}
+              onClick={() => updateParams({ outlet: 'false' })}
               className={cx(
                 'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
                 outlet === false ? 'bg-indigo-600 text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200',
@@ -167,8 +197,8 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
             <span className="mr-1 text-sm font-medium text-neutral-600">Ordenar por:</span>
             <button
               type="button"
-              aria-pressed={priceSortDirection !== null}
-              onClick={() => setPriceSortDirection('asc')}
+              aria-pressed={priceSortDirection === 'asc'}
+              onClick={() => updateParams({ sort: 'asc' })}
               className={cx(
                 'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
                 priceSortDirection === 'asc'
@@ -180,8 +210,8 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
             </button>
             <button
               type="button"
-              aria-pressed={priceSortDirection !== null}
-              onClick={() => setPriceSortDirection('desc')}
+              aria-pressed={priceSortDirection === 'desc'}
+              onClick={() => updateParams({ sort: 'desc' })}
               className={cx(
                 'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
                 priceSortDirection === 'desc'
