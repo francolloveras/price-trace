@@ -1,13 +1,7 @@
 'use client'
 
-import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import type { ProductCharacteristic } from '@/src/lib/products'
-import { cx } from '@/src/lib/utils'
-
-const tabs: { id: string; label: string }[] = [
-  { id: 'characteristics', label: 'Características' },
-  { id: 'price-history', label: 'Historial de precio' },
-]
+import Tabs, { type TabItem } from '@/src/components/ui/tab'
 
 interface IncludedProductCharacteristics {
   id: number
@@ -26,13 +20,6 @@ interface CharacteristicGroup {
 interface ProductDetailTabsProps {
   characteristics: ProductCharacteristic[]
   includedProducts: IncludedProductCharacteristics[]
-}
-
-interface ProductCharacteristicsTab {
-  id: string
-  name: string
-  quantity: number
-  characteristics: ProductCharacteristic[]
 }
 
 function groupCharacteristics(characteristics: ProductCharacteristic[]): CharacteristicGroup[] {
@@ -93,203 +80,82 @@ function CharacteristicGroups({ groups, idPrefix }: { groups: CharacteristicGrou
   )
 }
 
+function NoCharacteristics() {
+  return (
+    <div className="flex min-h-64 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 bg-neutral-50 px-6 text-center">
+      <h2 className="font-semibold text-neutral-900">Sin características</h2>
+      <p className="mt-2 max-w-md text-sm text-neutral-600">
+        No hay características disponibles para este producto.
+      </p>
+    </div>
+  )
+}
+
 export default function ProductDetailTabs({ characteristics, includedProducts }: ProductDetailTabsProps) {
-  const [activeTab, setActiveTab] = useState('characteristics')
-  const [activeProductTab, setActiveProductTab] = useState<string | null>(null)
-  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({
-    characteristics: null,
-    'price-history': null,
+  const includedProductTabs: TabItem[] = includedProducts.map((includedProduct, index) => {
+    const id = `included-product-${includedProduct.id}-${index}`
+    const groups = groupCharacteristics(includedProduct.characteristics)
+
+    return {
+      id,
+      label: (
+        <span className="inline-flex min-w-0 max-w-full items-center gap-1">
+          <span className="min-w-0 truncate">{includedProduct.name}</span>
+          {includedProduct.quantity > 1 && <span className="shrink-0">({includedProduct.quantity})</span>}
+        </span>
+      ),
+      title: includedProduct.name,
+      content: groups.length > 0 ? <CharacteristicGroups groups={groups} idPrefix={id} /> : <NoCharacteristics />,
+    }
   })
-  const productTabRefs = useRef<Record<string, HTMLButtonElement | null>>({})
-  const productTabs = useMemo<ProductCharacteristicsTab[]>(
-    () =>
-      includedProducts.map((includedProduct, index) => ({
-        id: `included-product-${includedProduct.id}-${index}`,
-        name: includedProduct.name,
-        quantity: includedProduct.quantity,
-        characteristics: includedProduct.characteristics,
-      })),
-    [includedProducts],
-  )
-  const selectedProductTabId = productTabs.some(({ id }) => id === activeProductTab)
-    ? activeProductTab
-    : productTabs[0]?.id
-  const selectedProductTab = productTabs.find(({ id }) => id === selectedProductTabId)
-  const groupedCharacteristics = useMemo(
-    () => groupCharacteristics(selectedProductTab?.characteristics ?? characteristics),
-    [selectedProductTab, characteristics],
-  )
 
-  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, currentIndex: number) {
-    let nextIndex: number
+  const characteristicsContent =
+    includedProductTabs.length > 0 ? (
+      <Tabs
+        items={includedProductTabs}
+        ariaLabel="Características por producto"
+        className="space-y-5"
+        tabListClassName="mb-5 flex-nowrap overflow-x-auto pb-2"
+        tabClassName="max-w-48"
+        activeTabClassName="bg-indigo-600 text-white"
+        inactiveTabClassName="bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
+      />
+    ) : characteristics.length > 0 ? (
+      <CharacteristicGroups groups={groupCharacteristics(characteristics)} idPrefix="main-product" />
+    ) : (
+      <NoCharacteristics />
+    )
 
-    switch (event.key) {
-      case 'ArrowRight':
-        nextIndex = (currentIndex + 1) % tabs.length
-        break
-      case 'ArrowLeft':
-        nextIndex = (currentIndex - 1 + tabs.length) % tabs.length
-        break
-      case 'Home':
-        nextIndex = 0
-        break
-      case 'End':
-        nextIndex = tabs.length - 1
-        break
-      default:
-        return
-    }
-
-    event.preventDefault()
-    const nextTab = tabs[nextIndex].id
-    setActiveTab(nextTab)
-    tabRefs.current[nextTab]?.focus()
-  }
-
-  function handleProductTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, currentIndex: number) {
-    let nextIndex: number
-
-    switch (event.key) {
-      case 'ArrowRight':
-        nextIndex = (currentIndex + 1) % productTabs.length
-        break
-      case 'ArrowLeft':
-        nextIndex = (currentIndex - 1 + productTabs.length) % productTabs.length
-        break
-      case 'Home':
-        nextIndex = 0
-        break
-      case 'End':
-        nextIndex = productTabs.length - 1
-        break
-      default:
-        return
-    }
-
-    event.preventDefault()
-    const nextProductTab = productTabs[nextIndex].id
-    setActiveProductTab(nextProductTab)
-    productTabRefs.current[nextProductTab]?.focus()
-  }
+  const tabs: TabItem[] = [
+    {
+      id: 'characteristics',
+      label: 'Características',
+      content: characteristicsContent,
+    },
+    {
+      id: 'price-history',
+      label: 'Historial de precio',
+      content: (
+        <div className="flex min-h-64 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 bg-neutral-50 px-6 text-center">
+          <h2 className="font-semibold text-neutral-900">Seguimiento de precios</h2>
+          <p className="mt-2 max-w-md text-sm text-neutral-600">
+            El gráfico del historial de precios estará disponible próximamente.
+          </p>
+        </div>
+      ),
+    },
+  ]
 
   return (
-    <div className="space-y-3">
-      <div
-        className="p-1.5 bg-white rounded-xl border border-neutral-200"
-        role="tablist"
-        aria-label="Información del producto"
-      >
-        {tabs.map((tab, index) => (
-          <button
-            key={tab.id}
-            ref={(element) => {
-              tabRefs.current[tab.id] = element
-            }}
-            id={`product-tab-${tab.id}`}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === tab.id}
-            aria-controls={`product-panel-${tab.id}`}
-            tabIndex={activeTab === tab.id ? 0 : -1}
-            onClick={() => setActiveTab(tab.id)}
-            onKeyDown={(event) => handleTabKeyDown(event, index)}
-            className={cx(
-              'rounded-lg px-4 py-2 text-sm font-medium transition-colors',
-              activeTab === tab.id
-                ? 'bg-indigo-600 text-white shadow'
-                : 'bg-white text-neutral-600 hover:text-neutral-900',
-            )}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-      <section className="rounded-xl border border-neutral-200 bg-white p-5">
-        <div
-          id="product-panel-characteristics"
-          role="tabpanel"
-          aria-labelledby="product-tab-characteristics"
-          tabIndex={0}
-          hidden={activeTab !== 'characteristics'}
-        >
-          {productTabs.length > 0 && (
-            <div
-              className="mb-5 flex gap-2 overflow-x-auto pb-2"
-              role="tablist"
-              aria-label="Características por producto"
-            >
-              {productTabs.map((productTab, index) => (
-                <button
-                  key={productTab.id}
-                  ref={(element) => {
-                    productTabRefs.current[productTab.id] = element
-                  }}
-                  id={`product-characteristics-tab-${productTab.id}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={selectedProductTabId === productTab.id}
-                  aria-controls={`product-characteristics-panel-${productTab.id}`}
-                  tabIndex={selectedProductTabId === productTab.id ? 0 : -1}
-                  onClick={() => setActiveProductTab(productTab.id)}
-                  onKeyDown={(event) => handleProductTabKeyDown(event, index)}
-                  title={productTab.name}
-                  className={cx(
-                    'inline-flex max-w-48 shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
-                    selectedProductTabId === productTab.id
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200',
-                  )}
-                >
-                  <span className="min-w-0 truncate">{productTab.name}</span>
-                  {productTab.quantity > 1 && <span className="shrink-0">({productTab.quantity})</span>}
-                </button>
-              ))}
-            </div>
-          )}
-          {selectedProductTab ? (
-            <div
-              id={`product-characteristics-panel-${selectedProductTab.id}`}
-              role="tabpanel"
-              aria-labelledby={`product-characteristics-tab-${selectedProductTab.id}`}
-              tabIndex={0}
-            >
-              {groupedCharacteristics.length > 0 ? (
-                <CharacteristicGroups groups={groupedCharacteristics} idPrefix={selectedProductTab.id} />
-              ) : (
-                <div className="flex min-h-64 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 bg-neutral-50 px-6 text-center">
-                  <h2 className="font-semibold text-neutral-900">Sin características</h2>
-                  <p className="mt-2 max-w-md text-sm text-neutral-600">
-                    No hay características disponibles para este producto.
-                  </p>
-                </div>
-              )}
-            </div>
-          ) : groupedCharacteristics.length > 0 ? (
-            <CharacteristicGroups groups={groupedCharacteristics} idPrefix="main-product" />
-          ) : (
-            <div className="flex min-h-64 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 bg-neutral-50 px-6 text-center">
-              <h2 className="font-semibold text-neutral-900">Sin características</h2>
-              <p className="mt-2 max-w-md text-sm text-neutral-600">
-                No hay características disponibles para este producto.
-              </p>
-            </div>
-          )}
-        </div>
-        <div
-          id="product-panel-price-history"
-          role="tabpanel"
-          aria-labelledby="product-tab-price-history"
-          tabIndex={0}
-          hidden={activeTab !== 'price-history'}
-        >
-          <div className="flex min-h-64 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 bg-neutral-50 px-6 text-center">
-            <h2 className="font-semibold text-neutral-900">Seguimiento de precios</h2>
-            <p className="mt-2 max-w-md text-sm text-neutral-600">
-              El gráfico del historial de precios estará disponible próximamente.
-            </p>
-          </div>
-        </div>
-      </section>
-    </div>
+    <Tabs
+      items={tabs}
+      ariaLabel="Información del producto"
+      className="space-y-3"
+      tabListClassName="p-1.5 bg-white rounded-xl border border-neutral-200"
+      tabClassName="rounded-lg px-4 py-2"
+      activeTabClassName="bg-indigo-600 text-white shadow"
+      inactiveTabClassName="bg-white text-neutral-600 hover:text-neutral-900"
+      panelsClassName="rounded-xl border border-neutral-200 bg-white p-5"
+    />
   )
 }
