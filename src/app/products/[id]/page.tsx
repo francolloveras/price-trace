@@ -191,12 +191,67 @@ async function ProductDetails({ params }: Pick<PageProps<'/products/[id]'>, 'par
 
 function ProductDetailFallback() {
   return (
-    <div className="grid gap-8 lg:grid-cols-2" aria-busy="true">
-      <div className="aspect-square animate-pulse rounded-xl bg-white" />
-      <div className="space-y-4">
-        <div className="h-6 w-1/3 animate-pulse rounded bg-neutral-200" />
-        <div className="h-10 w-4/5 animate-pulse rounded bg-neutral-200" />
-        <div className="h-32 animate-pulse rounded-xl bg-white" />
+    <div className="space-y-6" aria-busy="true" aria-label="Cargando detalle del producto">
+      <span className="sr-only">Cargando producto...</span>
+      <div className="grid gap-8 lg:grid-cols-2">
+        <div>
+          <div className="flex aspect-square animate-pulse items-center justify-center rounded-xl border border-neutral-200 bg-white">
+            <div className="size-28 rounded-xl bg-neutral-100" />
+          </div>
+          <div className="mt-4 flex gap-3">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div
+                key={index}
+                className="size-20 shrink-0 animate-pulse rounded-lg border border-neutral-200 bg-neutral-100"
+              />
+            ))}
+          </div>
+        </div>
+
+        <section aria-hidden="true">
+          <div className="h-4 w-1/4 animate-pulse rounded bg-neutral-200" />
+          <div className="mt-3 h-8 w-4/5 animate-pulse rounded bg-neutral-300" />
+          <div className="mt-3 h-4 w-1/3 animate-pulse rounded bg-neutral-200" />
+
+          <div className="mt-5 flex gap-2">
+            <div className="h-7 w-16 animate-pulse rounded-full bg-neutral-200" />
+            <div className="h-7 w-20 animate-pulse rounded-full bg-neutral-200" />
+          </div>
+
+          <div className="mt-6 rounded-xl border border-neutral-200 bg-white p-5">
+            <div className="h-9 w-2/5 animate-pulse rounded bg-neutral-300" />
+            <div className="mt-3 h-5 w-1/3 animate-pulse rounded bg-neutral-200" />
+            <div className="mt-4 h-4 w-3/4 animate-pulse rounded bg-neutral-200" />
+            <div className="mt-3 h-4 w-2/3 animate-pulse rounded bg-neutral-200" />
+            <div className="mt-4 h-4 w-1/4 animate-pulse rounded bg-neutral-200" />
+          </div>
+
+          <div className="mt-6 grid grid-cols-2 gap-4 rounded-xl border border-neutral-200 bg-white p-5">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div key={index} className="space-y-2">
+                <div className="h-4 w-2/3 animate-pulse rounded bg-neutral-200" />
+                <div className="h-4 w-4/5 animate-pulse rounded bg-neutral-300" />
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-6 h-12 animate-pulse rounded-xl bg-neutral-300" />
+        </section>
+      </div>
+
+      <div aria-hidden="true" className="rounded-xl border border-neutral-200 bg-white p-1.5">
+        <div className="flex gap-2">
+          <div className="h-10 w-32 animate-pulse rounded-lg bg-neutral-200" />
+          <div className="h-10 w-36 animate-pulse rounded-lg bg-neutral-100" />
+        </div>
+        <div className="mt-3 space-y-4 rounded-xl border border-neutral-100 p-5">
+          {Array.from({ length: 5 }).map((_, index) => (
+            <div key={index} className="grid grid-cols-2 gap-8">
+              <div className="h-4 animate-pulse rounded bg-neutral-200" />
+              <div className="h-4 animate-pulse rounded bg-neutral-100" />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )
