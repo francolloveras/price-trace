@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -39,6 +40,14 @@ async function ProductDetails({ params }: Pick<PageProps<'/products/[id]'>, 'par
   }
 
   const productDetails = await getProductDetails(product.id)
+  const includedProductDetails = await Promise.all(
+    (productDetails?.includedProducts ?? []).map(async (includedProduct) => ({
+      id: includedProduct.id,
+      name: includedProduct.name,
+      quantity: includedProduct.quantity,
+      characteristics: (await getProductDetails(includedProduct.id))?.characteristics ?? [],
+    })),
+  )
   const imageUrls = product.images.flatMap(({ url }) => (url ? [url] : []))
   const cashDiscount = getPriceDiscount(product.specialPrice, product.previousSpecialPrice)
   const isAvailable = product.isSellable && product.stock > 0
@@ -145,7 +154,37 @@ async function ProductDetails({ params }: Pick<PageProps<'/products/[id]'>, 'par
           </a>
         </section>
       </div>
-      <ProductDetailTabs characteristics={productDetails?.characteristics ?? []} />
+      {productDetails && productDetails.includedProducts.length > 0 && (
+        <section className="mt-6 rounded-xl border border-neutral-200 bg-white p-5">
+          <h2 className="font-semibold text-neutral-900">Productos incluidos en el combo</h2>
+          <ul className="mt-3 space-y-2 text-sm text-neutral-700 divide-y divide-neutral-100">
+            {productDetails.includedProducts.map((includedProduct, index) => (
+              <li key={`${includedProduct.id}-${index}`}>
+                <Link
+                  href={`/products/${includedProduct.id}`}
+                  target="_blank"
+                  className="flex items-center justify-between gap-4 pb-2"
+                >
+                  <div className="flex min-w-0 items-center gap-4">
+                    {includedProduct.imageUrl && (
+                      <img src={includedProduct.imageUrl} alt="" className="size-14 shrink-0 object-contain" />
+                    )}
+                    <span className="min-w-0">{includedProduct.name}</span>
+                  </div>
+                  <span className="shrink-0 text-neutral-500">
+                    {includedProduct.quantity} {includedProduct.quantity === 1 ? 'unidad' : 'unidades'}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <ProductDetailTabs
+        key={product.id}
+        characteristics={productDetails?.characteristics ?? []}
+        includedProducts={includedProductDetails}
+      />
     </div>
   )
 }

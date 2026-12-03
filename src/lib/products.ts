@@ -37,15 +37,16 @@ export async function getProductDetails(productId: number): Promise<ProductDetai
     return null
   }
 
+  const [groups, imageIndex] = await Promise.all([getCharacteristicGroupData(), getProductImageData()])
   const characteristicGroups = new Map<number, { name: string; order: number }>()
 
-  for (const group of await getCharacteristicGroupData()) {
+  for (const group of groups) {
     if (!characteristicGroups.has(group.id)) {
       characteristicGroups.set(group.id, { name: group.nombre, order: group.orden })
     }
   }
 
-  return normalizeProductDetails(productDetails, characteristicGroups)
+  return normalizeProductDetails(productDetails, characteristicGroups, imageIndex)
 }
 
 async function getProductData(): Promise<ApiProduct[]> {
@@ -298,10 +299,17 @@ function normalizeProductSubcategory(subcategory: ApiProductSubcategory): Produc
 function normalizeProductDetails(
   productDetails: ApiProductDetails,
   characteristicGroups: ReadonlyMap<number, { name: string; order: number }>,
+  imageIndex: ApiProductImageIndex,
 ): ProductDetails {
   return {
     productId: productDetails.id_producto,
     description: productDetails.descripcion?.descripcion ?? null,
+    includedProducts: (productDetails.incluidos ?? []).map((includedProduct) => ({
+      id: includedProduct.id_incluido,
+      name: includedProduct.nombre,
+      quantity: includedProduct.cantidad,
+      imageUrl: getIncludedProductImageUrl(includedProduct, imageIndex),
+    })),
     characteristics: (productDetails.caracteristicas ?? []).map((characteristic) => ({
       id: characteristic.id,
       label: characteristic.etiqueta,
@@ -314,6 +322,27 @@ function normalizeProductDetails(
       groupOrder: characteristic.ondenAgrupador,
     })),
   }
+}
+
+function getIncludedProductImageUrl(
+  includedProduct: ApiIncludedProduct,
+  imageIndex: ApiProductImageIndex,
+): string | null {
+  const productImages = imageIndex[String(includedProduct.id_incluido)]
+  const indexedImages = productImages?.imagenes ?? []
+
+  for (const metadata of includedProduct.imagen ?? []) {
+    const image = indexedImages.find(({ orden }) => orden === metadata.orden)
+
+    if (image) {
+      return `${IMAGES_API_URL}${image.path}`
+    }
+  }
+
+  const fallbackImage =
+    indexedImages[0] ?? productImages?.integradores?.flatMap(({ imagenes }) => imagenes)[0]
+
+  return fallbackImage ? `${IMAGES_API_URL}${fallbackImage.path}` : null
 }
 
 interface ApiProduct {
@@ -383,6 +412,20 @@ interface ApiProductDetails {
         id_agrupador: number
         tipo: string
         ondenAgrupador: number
+      }[]
+    | null
+  incluidos: ApiIncludedProduct[] | null
+}
+
+interface ApiIncludedProduct {
+  id_incluido: number
+  nombre: string
+  cantidad: number
+  imagen:
+    | {
+        nombre: number
+        id_producto_imagen: string
+        orden: number
       }[]
     | null
 }
@@ -457,6 +500,12 @@ export interface ProductCharacteristic {
 export interface ProductDetails {
   productId: number
   description: string | null
+  includedProducts: {
+    id: number
+    name: string
+    quantity: number
+    imageUrl: string | null
+  }[]
   characteristics: ProductCharacteristic[]
 }
 
