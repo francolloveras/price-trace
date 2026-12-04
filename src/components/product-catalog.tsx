@@ -58,6 +58,8 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
       .sort((a, b) => a.name.localeCompare(b.name, 'es') || a.id - b.id)
   }, [products])
 
+  const selectedSubcategory = subcategories.find(({ id }) => id === selectedSubcategoryId)
+
   const filteredSubcategories = useMemo(() => {
     const searchTerm = categorySearch.trim().toLocaleLowerCase('es')
 
@@ -260,6 +262,17 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
         </div>
       </aside>
       <div className="min-w-0">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-600">Catálogo</p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">
+              {selectedSubcategory?.name ?? 'Todos los productos'}
+            </h1>
+          </div>
+          <span className="rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-sm font-medium text-neutral-600">
+            {visibleProducts.length} {visibleProducts.length === 1 ? 'producto' : 'productos'}
+          </span>
+        </div>
         {visibleProducts.length > 0 ? (
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {visibleProducts.map((product) => (
@@ -267,7 +280,12 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
             ))}
           </section>
         ) : (
-          <p className="text-neutral-600">No hay productos que coincidan con los filtros seleccionados.</p>
+          <div className="rounded-xl border border-dashed border-neutral-300 bg-white px-6 py-12 text-center">
+            <h2 className="font-semibold text-neutral-900">No encontramos productos</h2>
+            <p className="mt-2 text-sm text-neutral-600">
+              Probá cambiar la categoría o ajustar los filtros seleccionados.
+            </p>
+          </div>
         )}
       </div>
     </div>
