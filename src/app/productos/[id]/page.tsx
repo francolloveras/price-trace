@@ -195,58 +195,75 @@ function ProductDetailFallback() {
   return (
     <div className="space-y-6" aria-busy="true" aria-label="Cargando detalle del producto">
       <span className="sr-only">Cargando producto...</span>
-      <div className="grid gap-8 lg:grid-cols-2">
+      <nav aria-hidden="true" className="flex items-center gap-2">
+        <div className="size-9 animate-pulse rounded-lg bg-neutral-200" />
+        <div className="h-4 w-20 animate-pulse rounded bg-neutral-200" />
+        <div className="h-4 w-28 animate-pulse rounded bg-neutral-200" />
+        <div className="h-4 w-40 animate-pulse rounded bg-neutral-200" />
+      </nav>
+      <div className="grid gap-8 lg:grid-cols-2" aria-hidden="true">
         <div>
-          <div className="flex aspect-square animate-pulse items-center justify-center rounded-xl border border-neutral-200 bg-white">
-            <div className="size-28 rounded-xl bg-neutral-100" />
+          <div className="flex aspect-square items-center justify-center rounded-xl border border-neutral-200 bg-white p-5">
+            <div className="aspect-square w-3/4 animate-pulse rounded-lg bg-neutral-200" />
           </div>
           <div className="mt-4 flex gap-3">
             {Array.from({ length: 4 }).map((_, index) => (
               <div
                 key={index}
-                className="size-20 shrink-0 animate-pulse rounded-lg border border-neutral-200 bg-neutral-100"
-              />
+                className="size-20 shrink-0 rounded-lg border border-neutral-200 bg-white p-1"
+              >
+                <div className="size-full animate-pulse rounded bg-neutral-200" />
+              </div>
             ))}
           </div>
         </div>
-        <section aria-hidden="true">
-          <div className="h-4 w-1/4 animate-pulse rounded bg-neutral-200" />
-          <div className="mt-3 h-8 w-4/5 animate-pulse rounded bg-neutral-300" />
+        <section>
+          <div className="mb-2 h-4 w-1/4 animate-pulse rounded bg-neutral-200" />
+          <div className="space-y-2">
+            <div className="h-7 w-4/5 animate-pulse rounded bg-neutral-200" />
+            <div className="h-7 w-3/5 animate-pulse rounded bg-neutral-200" />
+          </div>
           <div className="mt-3 h-4 w-1/3 animate-pulse rounded bg-neutral-200" />
           <div className="mt-5 flex gap-2">
             <div className="h-7 w-16 animate-pulse rounded-full bg-neutral-200" />
             <div className="h-7 w-20 animate-pulse rounded-full bg-neutral-200" />
           </div>
           <div className="mt-6 rounded-xl border border-neutral-200 bg-white p-5">
-            <div className="h-9 w-2/5 animate-pulse rounded bg-neutral-300" />
-            <div className="mt-3 h-5 w-1/3 animate-pulse rounded bg-neutral-200" />
-            <div className="mt-4 h-4 w-3/4 animate-pulse rounded bg-neutral-200" />
-            <div className="mt-3 h-4 w-2/3 animate-pulse rounded bg-neutral-200" />
+            <div className="h-9 w-2/5 animate-pulse rounded bg-neutral-200" />
+            <div className="mt-4 h-4 w-1/2 animate-pulse rounded bg-neutral-200" />
+            <div className="mt-2 h-4 w-4/5 animate-pulse rounded bg-neutral-200" />
             <div className="mt-4 h-4 w-1/4 animate-pulse rounded bg-neutral-200" />
           </div>
           <div className="mt-6 grid grid-cols-2 gap-4 rounded-xl border border-neutral-200 bg-white p-5">
             {Array.from({ length: 4 }).map((_, index) => (
               <div key={index} className="space-y-2">
-                <div className="h-4 w-2/3 animate-pulse rounded bg-neutral-200" />
-                <div className="h-4 w-4/5 animate-pulse rounded bg-neutral-300" />
+                <div className="h-3 w-2/3 animate-pulse rounded bg-neutral-200" />
+                <div className="h-4 w-4/5 animate-pulse rounded bg-neutral-200" />
               </div>
             ))}
           </div>
-          <div className="mt-6 h-12 animate-pulse rounded-xl bg-neutral-300" />
+          <div className="mt-8 h-11 animate-pulse rounded-xl bg-neutral-200" />
         </section>
       </div>
-      <div aria-hidden="true" className="rounded-xl border border-neutral-200 bg-white p-1.5">
-        <div className="flex gap-2">
-          <div className="h-10 w-32 animate-pulse rounded-lg bg-neutral-200" />
-          <div className="h-10 w-36 animate-pulse rounded-lg bg-neutral-100" />
+      <div aria-hidden="true" className="space-y-3">
+        <div className="flex gap-2 rounded-xl border border-neutral-200 bg-white p-1.5">
+          <div className="flex h-10 w-36 items-center justify-center rounded-lg bg-indigo-600">
+            <div className="h-4 w-24 animate-pulse rounded bg-white/70" />
+          </div>
+          <div className="flex h-10 w-36 items-center justify-center rounded-lg">
+            <div className="h-4 w-24 animate-pulse rounded bg-neutral-200" />
+          </div>
         </div>
-        <div className="mt-3 space-y-4 rounded-xl border border-neutral-100 p-5">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <div key={index} className="grid grid-cols-2 gap-8">
-              <div className="h-4 animate-pulse rounded bg-neutral-200" />
-              <div className="h-4 animate-pulse rounded bg-neutral-100" />
-            </div>
-          ))}
+        <div className="rounded-xl border border-neutral-200 bg-white p-5">
+          <div className="mb-2 h-5 w-40 animate-pulse rounded bg-neutral-200" />
+          <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div key={index} className="grid grid-cols-2 gap-4 border-b border-neutral-100 py-3">
+                <div className="h-4 w-3/4 animate-pulse rounded bg-neutral-200" />
+                <div className="h-4 w-4/5 animate-pulse rounded bg-neutral-200" />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>
