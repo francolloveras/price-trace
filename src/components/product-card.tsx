@@ -38,10 +38,11 @@ export default function ProductCard({ product }: { product: Product }) {
             )}
           </div>
         </div>
-        <div className="mt-auto flex items-center justify-between border-t border-neutral-100 pt-4 text-xs">
-          <span className="font-medium text-neutral-500">
-            Precio de lista <strong className="font-medium text-neutral-800">{formatPrice(product.listPrice)}</strong>
-          </span>
+        <div className="mt-auto flex items-start justify-between border-t border-neutral-100 pt-4 text-xs">
+          <div>
+            <span className="block text-neutral-500">Precio de lista</span>
+            <strong className="font-medium text-neutral-800">{formatPrice(product.listPrice)}</strong>
+          </div>
           <span className={isAvailable ? 'font-medium text-emerald-700' : 'font-medium text-neutral-500'}>
             {isAvailable ? `${product.stock} en stock` : 'Sin stock'}
           </span>
