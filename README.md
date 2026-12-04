@@ -1,8 +1,8 @@
-![Price Trace demo](public/demo.png)
+![Price Track demo](public/demo.png)
 
-# Price Trace
+# Price Track
 
-Price Trace is a product catalog and price history viewer. It obtains product information and prices from Compra Gamer
+Price Track is a product catalog and price history viewer. It obtains product information and prices from Compra Gamer
 and shows the changes recorded for each product over time.
 
 ## Stack
@@ -24,7 +24,7 @@ and shows the changes recorded for each product over time.
 - Cache product data locally during development.
 - Record a new price only when it differs from the latest saved value.
 
-> Price Trace is an independent informational project. It does not sell products or process purchases.
+> Price Track is an independent informational project. It does not sell products or process purchases.
 
 ## Getting Started
 
