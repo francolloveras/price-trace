@@ -13,7 +13,7 @@ export default function Footer() {
         </a>
       </p>
       <p className="text-xs text-gray-500">
-        Los datos e información publicados en esta página son propiedad de{' '}
+        Los datos son propiedad de{' '}
         <a
           href="https://www.compragamer.com"
           target="_blank"
@@ -22,9 +22,7 @@ export default function Footer() {
         >
           Compra Gamer
         </a>
-        {'.'}
-      </p>
-      <p className="text-xs text-gray-500">
+        {'. '}
         Este sitio no comercializa ni vende productos. Su contenido se ofrece únicamente con fines informativos.
       </p>
     </footer>
