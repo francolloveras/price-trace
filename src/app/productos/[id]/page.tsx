@@ -11,7 +11,7 @@ import { PRODUCT_URL } from '@/src/lib/consts'
 import ProductBreadcrumb from '@/src/components/product-breadcrumb'
 import { getPriceHistory, recordPriceChange } from '@/src/lib/price-tracks'
 
-export default function ProductDetailPage({ params }: PageProps<'/products/[id]'>) {
+export default function ProductDetailPage({ params }: PageProps<'/productos/[id]'>) {
   return (
     <main className="container mx-auto max-w-6xl px-4">
       <Suspense fallback={<ProductDetailFallback />}>
@@ -21,7 +21,7 @@ export default function ProductDetailPage({ params }: PageProps<'/products/[id]'
   )
 }
 
-async function ProductDetails({ params }: Pick<PageProps<'/products/[id]'>, 'params'>) {
+async function ProductDetails({ params }: Pick<PageProps<'/productos/[id]'>, 'params'>) {
   const { id } = await params
   const productId = Number(id)
 
@@ -162,7 +162,7 @@ async function ProductDetails({ params }: Pick<PageProps<'/products/[id]'>, 'par
             {productDetails.includedProducts.map((includedProduct, index) => (
               <li key={`${includedProduct.id}-${index}`}>
                 <Link
-                  href={`/products/${includedProduct.id}`}
+                  href={`/productos/${includedProduct.id}`}
                   target="_blank"
                   className="flex items-center justify-between gap-4 pb-2"
                 >

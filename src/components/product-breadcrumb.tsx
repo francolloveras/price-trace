@@ -6,7 +6,7 @@ export default function ProductBreadcrumb({ product }: { product: Product }) {
   return (
     <nav aria-label="breadcrumb" className="flex flex-wrap items-center gap-2 text-sm">
       <Link
-        href={product.subcategoryId ? `/?categoryId=${product.subcategoryId}` : '/'}
+        href={product.subcategoryId ? `/?categoriaId=${product.subcategoryId}` : '/'}
         aria-label="Volver al catálogo"
         className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-neutral-600 transition-colors hover:text-indigo-600"
       >
@@ -23,7 +23,7 @@ export default function ProductBreadcrumb({ product }: { product: Product }) {
         </li>
         <li>
           <Link
-            href={`/?categoryId=${product.subcategoryId}`}
+            href={`/?categoriaId=${product.subcategoryId}`}
             className="font-medium text-neutral-600 transition-colors hover:text-indigo-600"
           >
             {product.subcategory?.name ?? `Subcategoría ${product.subcategoryId}`}

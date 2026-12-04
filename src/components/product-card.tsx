@@ -24,7 +24,7 @@ export default function ProductCard({ product }: { product: Product }) {
         </div>
         <ProductImageCarousel images={images} productName={product.name} compact />
       </div>
-      <Link href={`/products/${product.id}`} className="flex min-h-52 flex-1 flex-col p-4">
+      <Link href={`/productos/${product.id}`} className="flex min-h-52 flex-1 flex-col p-4">
         <p className="mb-2 text-xs font-medium text-neutral-500">{product.subcategory?.name ?? 'Sin categoría'}</p>
         <h2 className="line-clamp-2 min-h-12 text-sm font-medium leading-6 text-neutral-900">{product.name}</h2>
         <div className="mt-4">

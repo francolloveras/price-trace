@@ -12,12 +12,12 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
   const searchParams = useSearchParams()
   const [categorySearch, setCategorySearch] = useState('')
 
-  const categoryParam = searchParams.get('categoryId')
+  const categoryParam = searchParams.get('categoriaId')
   const categoryId = categoryParam && /^\d+$/.test(categoryParam) ? Number(categoryParam) : null
   const selectedSubcategoryId =
     categoryId !== null && products.some(({ subcategoryId }) => subcategoryId === categoryId) ? categoryId : null
 
-  const sortParam = searchParams.get('sort')
+  const sortParam = searchParams.get('ordenPrecio')
   const priceSortDirection: 'asc' | 'desc' | null = sortParam === 'asc' || sortParam === 'desc' ? sortParam : null
 
   const outletParam = searchParams.get('outlet')
@@ -151,7 +151,7 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
           <button
             type="button"
             aria-pressed={selectedSubcategoryId === null}
-            onClick={() => updateParams({ categoryId: null })}
+            onClick={() => updateParams({ categoriaId: null })}
             className={cx(
               'flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors',
               selectedSubcategoryId === null ? 'bg-indigo-600 text-white' : 'text-neutral-700 hover:bg-neutral-100',
@@ -168,7 +168,7 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
                 key={subcategory.id}
                 type="button"
                 aria-pressed={selectedSubcategoryId === subcategory.id}
-                onClick={() => updateParams({ categoryId: String(subcategory.id) })}
+                onClick={() => updateParams({ categoriaId: String(subcategory.id) })}
                 className={cx(
                   'flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors',
                   selectedSubcategoryId === subcategory.id
@@ -244,7 +244,7 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
                 id="price-sort"
                 value={priceSortDirection ?? 'default'}
                 onChange={(event) =>
-                  updateParams({ sort: event.target.value === 'default' ? null : event.target.value })
+                  updateParams({ ordenPrecio: event.target.value === 'default' ? null : event.target.value })
                 }
                 className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
               >
