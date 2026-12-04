@@ -3,6 +3,7 @@
 import type { ProductCharacteristic } from '@/src/lib/products'
 import Tabs, { type TabItem } from '@/src/components/ui/tab'
 import ProductCharacteristicsTab from '@/src/components/product-characteristics-tab'
+import ProductPriceHistoryTab, { type PriceHistoryPoint } from '@/src/components/product-price-history-tab'
 
 interface IncludedProductCharacteristics {
   id: number
@@ -14,9 +15,10 @@ interface IncludedProductCharacteristics {
 interface ProductDetailTabsProps {
   characteristics: ProductCharacteristic[]
   includedProducts: IncludedProductCharacteristics[]
+  priceHistory: PriceHistoryPoint[]
 }
 
-export default function ProductDetailTabs({ characteristics, includedProducts }: ProductDetailTabsProps) {
+export default function ProductDetailTabs({ characteristics, includedProducts, priceHistory }: ProductDetailTabsProps) {
   const tabs: TabItem[] = [
     {
       id: 'characteristics',
@@ -26,14 +28,7 @@ export default function ProductDetailTabs({ characteristics, includedProducts }:
     {
       id: 'price-history',
       label: 'Historial de precio',
-      content: (
-        <div className="flex min-h-64 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 bg-neutral-50 px-6 text-center">
-          <h2 className="font-semibold text-neutral-900">Seguimiento de precios</h2>
-          <p className="mt-2 max-w-md text-sm text-neutral-600">
-            El gráfico del historial de precios estará disponible próximamente.
-          </p>
-        </div>
-      ),
+      content: <ProductPriceHistoryTab history={priceHistory} />,
     },
   ]
 
