@@ -9,6 +9,7 @@ import { cx, formatPrice, getPriceDiscount } from '@/src/lib/utils'
 import { DynamicIcon } from 'lucide-react/dynamic'
 import { PRODUCT_URL } from '@/src/lib/consts'
 import ProductBreadcrumb from '@/src/components/product-breadcrumb'
+import { getPriceHistory, recordPriceChange } from '@/src/lib/price-tracks'
 
 export default function ProductDetailPage({ params }: PageProps<'/products/[id]'>) {
   return (
@@ -34,7 +35,10 @@ async function ProductDetails({ params }: Pick<PageProps<'/products/[id]'>, 'par
     notFound()
   }
 
-  const productDetails = await getProductDetails(product.id)
+  await recordPriceChange(product.id, product.specialPrice)
+
+  const [productDetails, priceHistory] = await Promise.all([getProductDetails(product.id), getPriceHistory(product.id)])
+
   const includedProductDetails = await Promise.all(
     (productDetails?.includedProducts ?? []).map(async (includedProduct) => ({
       id: includedProduct.id,
@@ -43,6 +47,7 @@ async function ProductDetails({ params }: Pick<PageProps<'/products/[id]'>, 'par
       characteristics: (await getProductDetails(includedProduct.id))?.characteristics ?? [],
     })),
   )
+
   const imageUrls = product.images.flatMap(({ url }) => (url ? [url] : []))
   const cashDiscount = getPriceDiscount(product.specialPrice, product.previousSpecialPrice)
   const isAvailable = product.isSellable && product.stock > 0
@@ -180,6 +185,7 @@ async function ProductDetails({ params }: Pick<PageProps<'/products/[id]'>, 'par
         key={product.id}
         characteristics={productDetails?.characteristics ?? []}
         includedProducts={includedProductDetails}
+        priceHistory={priceHistory.map(({ price, date }) => ({ price, date: date.toISOString() }))}
       />
     </div>
   )
@@ -203,17 +209,14 @@ function ProductDetailFallback() {
             ))}
           </div>
         </div>
-
         <section aria-hidden="true">
           <div className="h-4 w-1/4 animate-pulse rounded bg-neutral-200" />
           <div className="mt-3 h-8 w-4/5 animate-pulse rounded bg-neutral-300" />
           <div className="mt-3 h-4 w-1/3 animate-pulse rounded bg-neutral-200" />
-
           <div className="mt-5 flex gap-2">
             <div className="h-7 w-16 animate-pulse rounded-full bg-neutral-200" />
             <div className="h-7 w-20 animate-pulse rounded-full bg-neutral-200" />
           </div>
-
           <div className="mt-6 rounded-xl border border-neutral-200 bg-white p-5">
             <div className="h-9 w-2/5 animate-pulse rounded bg-neutral-300" />
             <div className="mt-3 h-5 w-1/3 animate-pulse rounded bg-neutral-200" />
@@ -221,7 +224,6 @@ function ProductDetailFallback() {
             <div className="mt-3 h-4 w-2/3 animate-pulse rounded bg-neutral-200" />
             <div className="mt-4 h-4 w-1/4 animate-pulse rounded bg-neutral-200" />
           </div>
-
           <div className="mt-6 grid grid-cols-2 gap-4 rounded-xl border border-neutral-200 bg-white p-5">
             {Array.from({ length: 4 }).map((_, index) => (
               <div key={index} className="space-y-2">
@@ -230,11 +232,9 @@ function ProductDetailFallback() {
               </div>
             ))}
           </div>
-
           <div className="mt-6 h-12 animate-pulse rounded-xl bg-neutral-300" />
         </section>
       </div>
-
       <div aria-hidden="true" className="rounded-xl border border-neutral-200 bg-white p-1.5">
         <div className="flex gap-2">
           <div className="h-10 w-32 animate-pulse rounded-lg bg-neutral-200" />
